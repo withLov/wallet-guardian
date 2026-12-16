@@ -21,6 +21,30 @@ Step 5 is the one to protect: the judges see a result, not just advice.
 | Builder B: _name_ | `agent` | Merges into `main`, owns `shared/` and `package.json`, trick test |
 | Away for most of the build: _name_ | none | Preparation before 12:00, test user in rehearsals if back |
 
+## Second station
+
+The laptop of the person who is away stays on our table. withLov runs a second agent on it, so `web` and `call` move at the same time, and it is the spare demo laptop.
+
+- It gets long, clear tasks: instructions for the Mazed agent, the connection to our API, the demo script. Hard work, such as MetaMask and moving the Lovable code, stays on withLov's own laptop
+- Never more than two agents per person. Unread code costs more time than it saves
+- If anyone asks where the fourth person is, say it plainly: they helped prepare and had to leave
+
+**Before its owner leaves:**
+
+- [ ] The owner signs in to Grok and GitHub personally, collects the event credits, and agrees that we use them. No passwords are shared
+- [ ] The project is cloned and shows `17 passed`, `.env` is filled in, MetaMask has a test wallet without real money
+- [ ] Sleep is off, the charger stays, and withLov can unlock it
+- [ ] Private chats and mail are closed, because judges may see this screen
+- [ ] In the project folder, `git config user.name` and `git config user.email` are set to withLov, so commits carry the right author. This affects only this project
+
+**If the laptop cannot stay,** make a second working copy on withLov's laptop instead. Both agents then share one Grok limit:
+
+```
+git worktree add ../wallet-guardian-call dev-call
+cd ../wallet-guardian-call
+npm install
+```
+
 ## Queue
 
 Nothing is cut. We build in this order and show what works at 16:30. Do not start a later step while an earlier one is broken.
@@ -45,7 +69,7 @@ Nothing is cut. We build in this order and show what works at 16:30. Do not star
 |---|---|---|---|
 | 10:00-12:00 | Ask the Mazed team the four questions in `call/README.md` | Keys, wallets, Wi-Fi | Keys, xAI model name |
 | 12:00-12:30 | Start Lovable with `docs/LOVABLE.md` | `decode_tx` | API with sample data |
-| 12:30-13:30 | Set up the Mazed agent while Lovable works | Contract age, public code | Grok loop |
+| 12:30-13:30 | Set up the Mazed agent on the second station while Lovable works | Contract age, public code | Grok loop |
 | 13:30-14:00 | Move the Lovable screens into `web/` once | Demo contracts on Fuji | `rules.ts` |
 | **14:00** | **Merge 1:** Claim, investigation, verdict on screen. **Decide on Mazed** | same | merges |
 | 14:00-15:00 | MetaMask, then the call on the page | `listApprovals` | `/api/ask`, real checks connected |
@@ -64,4 +88,5 @@ Nothing is cut. We build in this order and show what works at 16:30. Do not star
 - [ ] Everyone: Grok Build installed, Chrome with MetaMask and a new test wallet without real money
 - [ ] The person who will be away: test AVAX on Fuji in the demo wallet, Olostep key
 - [ ] The person who will be away: 5 to 10 short talks with wallet owners. Ask "Have you ever signed something without understanding it?" and write down the real answers
+- [ ] The person who will be away: prepare the second station, see above
 - [ ] Be on site at 12:00 with all four people, because teams are locked then

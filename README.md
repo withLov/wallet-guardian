@@ -30,6 +30,7 @@ Then create your `.env` file:
 | `call/` | Mazed voice and video call, test set, demo script | `dev-call` |
 | `shared/` | Data format and sample data used by every folder | `dev-shared` |
 
+- [docs/STATUS.md](docs/STATUS.md): where we are, decisions and open items. Start here
 - [AGENTS.md](AGENTS.md): rules for every coding agent and person
 - [docs/PLAN.md](docs/PLAN.md): roles, queue, timeline and demo
 - [docs/START.md](docs/START.md): first message for each agent
