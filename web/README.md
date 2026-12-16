@@ -1,6 +1,8 @@
 # Zone: web
 
-Branch `dev-web`. You build what the judges see. `vite.config.ts` is ready and forwards `/api` to the agent server.
+Branch `dev-web`. You build what the judges see. `vite.config.ts` is ready: it forwards `/api` to the agent server and has Tailwind on. Put `@import "tailwindcss";` in your CSS file.
+
+Lovable draws the components, see `docs/LOVABLE.md`. They go into `web/ui/`. This zone adds the page frame, the API client, MetaMask and the revoke flow.
 
 ## Deliver
 
@@ -28,7 +30,7 @@ The airdrop page is a demo prop. Label it "Demo" in a corner, keep it on localho
 
 ## Demo contracts on Fuji
 
-The scene needs a test token and a fresh contract with unpublished code that asks for the approval. Deploy both with Remix and write their addresses in `web/README.md`. Test AVAX comes from the Avalanche faucet; get it early, because faucets limit requests.
+The person in `checks` deploys them and puts the addresses in `checks/demo-contracts.ts`. Import them from there.
 
 ## Done when
 

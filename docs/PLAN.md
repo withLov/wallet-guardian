@@ -1,6 +1,6 @@
 # Plan for 18 December 2026
 
-Build time is 12:00 to 18:00. Live demo only, no slides.
+Build time is 12:00 to 18:00. Live demo only, no slides. Three people build, Lovable draws the screens. Product code and Lovable screens start at 12:00.
 
 ## What we show
 
@@ -12,11 +12,22 @@ Build time is 12:00 to 18:00. Live demo only, no slides.
 
 Step 5 is the one to protect: the judges see a result, not just advice.
 
-## Scope
+## Roles
 
-**Must work:** transaction decoding, contract age and public code, the Grok investigation, the live screen, the Mazed call, finding and revoking an approval.
+| Person | Zones | Also does |
+|---|---|---|
+| withLov, with Lovable | `web`, then `call` | Mazed, demo script |
+| Builder A: _name_ | `checks` | Demo contracts on Fuji, test set |
+| Builder B: _name_ | `agent` | Merges into `main`, owns `shared/` and `package.json`, trick test |
+| Away for most of the build: _name_ | none | Preparation before 12:00, test user in rehearsals if back |
 
-**Only if all of that works by 16:00:** web reports through Olostep, checking an address before a transfer.
+## Queue
+
+Nothing is cut. We build in this order and show what works at 16:30. Do not start a later step while an earlier one is broken.
+
+1. **By 14:00:** transaction decoding, contract age, public code, the Grok investigation, the live screen
+2. **By 15:00:** the Mazed call, finding and revoking an approval
+3. **By 16:00:** trick test, test set of 20 transactions, web reports through Olostep, address reputation through GoPlus on mainnet, checking an address before a transfer
 
 **Not building:** PDF reports, money flow graphs, MetaMask Snap, round-the-clock monitoring, token scanner, tax reports.
 
@@ -30,38 +41,27 @@ Step 5 is the one to protect: the judges see a result, not just advice.
 
 ## Timeline
 
-| Time | What | Who |
-|---|---|---|
-| 12:00-12:30 | Keys into `.env`, confirm `shared/types.ts`, ask Mazed the four questions | everyone |
-| 12:30-14:00 | Build against the sample data. The agent serves sample data by 13:00 | each zone |
-| 14:00 | **Merge 1:** Claim, investigation and verdict on screen. Decide on Mazed | integration owner |
-| 14:00-15:00 | Real checks, approval list, call connected | each zone |
-| 15:00 | **Merge 2:** revoke works, the call speaks the verdict | integration owner |
-| 15:00-16:00 | Test set, trick test, demo contracts | each zone |
-| 16:00 | **Merge 3:** the whole demo runs from `main` | everyone |
-| 16:30 | **Feature freeze.** Only fixes from here | everyone |
-| 17:00-17:40 | Rehearse three times on the demo laptop | everyone |
-| 17:45 | Submit. Nobody touches `main` after this | integration owner |
+| Time | withLov + Lovable | Builder A | Builder B |
+|---|---|---|---|
+| 10:00-12:00 | Ask the Mazed team the four questions in `call/README.md` | Keys, wallets, Wi-Fi | Keys, xAI model name |
+| 12:00-12:30 | Start Lovable with `docs/LOVABLE.md` | `decode_tx` | API with sample data |
+| 12:30-13:30 | Set up the Mazed agent while Lovable works | Contract age, public code | Grok loop |
+| 13:30-14:00 | Move the Lovable screens into `web/` once | Demo contracts on Fuji | `rules.ts` |
+| **14:00** | **Merge 1:** Claim, investigation, verdict on screen. **Decide on Mazed** | same | merges |
+| 14:00-15:00 | MetaMask, then the call on the page | `listApprovals` | `/api/ask`, real checks connected |
+| **15:00** | **Merge 2:** revoke works, the call speaks the verdict | same | merges |
+| 15:00-16:00 | Revoke card, demo script | Test set, GoPlus, Olostep | Trick test, speed |
+| **16:00** | **Merge 3:** the whole demo runs from `main` | same | merges |
+| **16:30** | **Feature freeze.** Only fixes from here | same | same |
+| 17:00-17:40 | Rehearse three times on the demo laptop | same | same |
+| **17:45** | Submit. Nobody touches `main` after this | same | same |
 
-The integration owner merges pull requests, owns `shared/` and `package.json`, and keeps `main` running.
+**If `web` is late at 14:00,** Builder A takes the call, because the demo fails without a screen but can survive a simpler call.
 
 ## Before Friday
 
-- [ ] Ask the organizers: is code written before 12:00 allowed? Until they answer, this repository holds only structure, data format and tools
-- [ ] Ask the organizers: can one project win several prizes, what are the judging criteria, how long is the demo?
-- [ ] Ask the organizers: may a team linked to Crypto Club Vienna enter the crypto challenge?
-- [ ] Every laptop: `npm install` and `npm run check` pass, so nobody downloads packages on event Wi-Fi
-- [ ] Every laptop: Grok Build installed, Chrome with MetaMask and a new test wallet
-- [ ] Test AVAX on Fuji in the demo wallet
-- [ ] Olostep key
-- [ ] 5 to 10 short talks with wallet owners: "Have you ever signed something without understanding it?" Write down the real answers
-
-## Roles
-
-| Zone | Person |
-|---|---|
-| checks | |
-| agent | |
-| web | |
-| call | |
-| Integration owner | |
+- [ ] Everyone: accept the GitHub invitation, then `npm install` and `npm run check` pass, so nobody downloads packages on event Wi-Fi
+- [ ] Everyone: Grok Build installed, Chrome with MetaMask and a new test wallet without real money
+- [ ] The person who will be away: test AVAX on Fuji in the demo wallet, Olostep key
+- [ ] The person who will be away: 5 to 10 short talks with wallet owners. Ask "Have you ever signed something without understanding it?" and write down the real answers
+- [ ] Be on site at 12:00 with all four people, because teams are locked then

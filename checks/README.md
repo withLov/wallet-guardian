@@ -18,6 +18,11 @@ Branch `dev-checks`. You turn a transaction into facts. No model calls here, onl
 
 Build in this order: `decode_tx`, `contract_age`, `contract_verified`, `listApprovals`, `address_reputation`, `web_reports`.
 
+## Also yours
+
+- **Demo contracts on Fuji, by 14:00.** The scene needs a test token and a fresh contract with unpublished code that asks for the approval. Deploy both with Remix and export their addresses from `checks/demo-contracts.ts`. Test AVAX comes from the Avalanche faucet; get it early, because faucets limit requests
+- **Test set, after 15:00.** 10 dangerous and 10 normal transactions with the expected result, run against the real agent. Report the real numbers, including misses
+
 ## Data sources, tested on 2026-12-16 without a key
 
 - **Routescan**, Etherscan-compatible:
