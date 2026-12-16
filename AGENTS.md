@@ -1,6 +1,8 @@
 # Rules for coding agents
 
-Four people work here at the same time, each with their own agent. These rules keep them from breaking each other's work.
+Several people work here at the same time, each with their own agent. These rules keep them from breaking each other's work.
+
+One person may own two zones. Work on one zone at a time: commit, then switch branch, so the two never mix.
 
 ## Your folder
 

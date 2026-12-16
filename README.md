@@ -31,7 +31,9 @@ Then create your `.env` file:
 | `shared/` | Data format and sample data used by every folder | `dev-shared` |
 
 - [AGENTS.md](AGENTS.md): rules for every coding agent and person
-- [docs/PLAN.md](docs/PLAN.md): scope, timeline and demo
+- [docs/PLAN.md](docs/PLAN.md): roles, queue, timeline and demo
+- [docs/START.md](docs/START.md): first message for each agent
+- [docs/LOVABLE.md](docs/LOVABLE.md): what Lovable draws and how its code gets here
 - [shared/README.md](shared/README.md): data format and HTTP API
 
 ## Commands
