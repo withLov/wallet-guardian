@@ -16,6 +16,6 @@ Open the repository in VS Code, start your agent in this folder, and paste the m
 
 ## call (withLov)
 
-Commit your work on `dev-web` first, then start a new agent session.
+Run this one on the second station, so it works next to `web`. See "Second station" in `docs/PLAN.md`.
 
 > You work in the zone `call`. Run `git fetch origin`, `git switch dev-call` and `git merge origin/main`. Read AGENTS.md, shared/README.md, docs/PLAN.md and call/README.md. Change only files in `call/`. Tell me your plan in five lines, then start with the instructions for the Mazed agent.

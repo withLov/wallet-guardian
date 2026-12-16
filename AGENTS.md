@@ -4,6 +4,8 @@ Several people work here at the same time, each with their own agent. These rule
 
 One person may own two zones. Work on one zone at a time: commit, then switch branch, so the two never mix.
 
+New session? Read `docs/STATUS.md` first. It holds the decisions, the open items and the next step.
+
 ## Your folder
 
 1. Find out which zone you work in: `checks`, `agent`, `web` or `call`. If nobody told you, ask.
