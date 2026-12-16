@@ -1,0 +1,38 @@
+{
+  "name": "wallet-guardian",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "An AI agent you call right before you sign a crypto transaction.",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks",
+    "dev": "concurrently -n agent,web \"npm run dev:agent\" \"npm run dev:web\"",
+    "dev:agent": "tsx watch --env-file-if-exists=.env agent/server.ts",
+    "dev:web": "vite web",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm test"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.13",
+    "hono": "^5.0.3",
+    "openai": "^7.76.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "viem": "^2.58.13"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "concurrently": "^10.1.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Runs on every commit, on Mac and Windows (Git for Windows ships sh).
+node scripts/check-zone.mjs && npm run --silent typecheck
