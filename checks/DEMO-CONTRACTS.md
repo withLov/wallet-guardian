@@ -1,6 +1,6 @@
 # Demo contracts on Fuji, step by step
 
-For Enuk (`checks`) and the agent working with you. You do not need to know crypto: follow the steps in order. **Deadline 14:00**, because `web` needs the addresses for MetaMask and your checks need real contracts to test against. Start at 12:00: your agent writes the code while you click through Remix.
+For Zhenya (`checks`) and the agent working with you. You do not need to know crypto: follow the steps in order. **Deadline 14:00**, because `web` needs the addresses for MetaMask and your checks need real contracts to test against. Start at 12:00: your agent writes the code while you click through Remix.
 
 ## Five words you need
 

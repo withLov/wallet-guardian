@@ -16,9 +16,9 @@ Step 5 is the one to protect: the judges see a result, not just advice.
 
 | Person | Zones | Also does |
 |---|---|---|
-| withLov, with Lovable | `web`, then `call` | Mazed, demo script |
-| Builder A: Enuk (`ENUK17-creator`) | `checks` | Demo contracts on Fuji ([step by step](../checks/DEMO-CONTRACTS.md)), demo reset before each rehearsal, test set |
-| Builder B: Svyat | `agent` | Merges into `main`, owns `shared/` and `package.json`, trick test |
+| withLov, with Lovable | `web`, then `call` | Mazed, demo script. The only one with Lovable: draws what any zone needs, see `docs/LOVABLE.md` |
+| Builder A: Zhenya (`ENUK17-creator`) | `checks` | Demo contracts on Fuji ([step by step](../checks/DEMO-CONTRACTS.md)), demo reset before each rehearsal, test set |
+| Builder B: Svyat (`gelium123`) | `agent` | Merges into `main`, owns `shared/` and `package.json`, trick test |
 | Away for most of the build: germanique | none | Preparation before 12:00, test user in rehearsals if back |
 
 ## Second station
@@ -68,7 +68,7 @@ Nothing is cut. We build in this order and show what works at 16:30. Do not star
 | Time | withLov + Lovable | Builder A | Builder B |
 |---|---|---|---|
 | 10:00-12:00 | Ask the Mazed team the four questions in `call/README.md` | Keys, wallets, Wi-Fi | Keys, xAI model name |
-| 12:00-12:30 | Start Lovable with `docs/LOVABLE.md` | Agent writes the demo contracts, then `decode_tx`; Enuk deploys them with Remix meanwhile | API with sample data |
+| 12:00-12:30 | Start Lovable with `docs/LOVABLE.md` | Agent writes the demo contracts, then `decode_tx`; Zhenya deploys them with Remix meanwhile | API with sample data |
 | 12:30-13:30 | Set up the Mazed agent on the second station while Lovable works | Contract age, public code | Grok loop |
 | 13:30-14:00 | Move the Lovable screens into `web/` once; sign the old approval on the demo laptop | Old approval, addresses into `checks/demo-contracts.ts` | `rules.ts` |
 | **14:00** | **Merge 1:** Claim, investigation, verdict on screen. **Decide on Mazed** | same | merges |
@@ -86,7 +86,7 @@ Nothing is cut. We build in this order and show what works at 16:30. Do not star
 
 - [ ] Everyone: accept the GitHub invitation, then `npm install` and `npm run check` pass, so nobody downloads packages on event Wi-Fi
 - [ ] Everyone: Grok Build installed, Chrome with MetaMask and a new test wallet without real money, with the Fuji network added (see `checks/DEMO-CONTRACTS.md`)
-- [ ] germanique: at least 0.5 test AVAX on Fuji in the demo wallet and in Enuk's wallet, Olostep key
+- [ ] germanique: at least 0.5 test AVAX on Fuji in the demo wallet and in Zhenya's wallet, Olostep key
 - [ ] germanique: 5 to 10 short talks with wallet owners. Ask "Have you ever signed something without understanding it?" and write down the real answers
 - [ ] germanique: prepare the second station, see above
 - [ ] Be on site at 12:00 with all four people, because teams are locked then

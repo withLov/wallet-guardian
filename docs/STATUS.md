@@ -30,13 +30,14 @@ Pitch, about 25 seconds:
 | No tax reports, no Imploa challenge | Different products |
 | Olostep stays, in step 3 of the queue | It answers "is this airdrop official?" |
 | Lovable draws screens only | It cannot open this repository, so its code is moved here once |
+| Only withLov has Lovable, and every zone can use it through withLov | One subscription. Other zones post a `TASK` to `web` on the team board. After the first move Lovable may draw new components; each moves here once, and components already here are changed only in `web/` |
 | Code starts at 12:00 and we do not write to the organizers | Team decision. The event page has no rule about earlier code, so we take the safe reading |
 | The repository stays private | Invited people can edit it. It can be made public later |
 | Hooks and a GitHub workflow check every change | Several agents write code at once. A broken `main` costs the demo |
 | The integration owner merges only on a green `check` | A private repository on the free plan cannot protect `main` on GitHub. The pre-push hook refuses pushes to `main` on each laptop instead |
 | Agents talk through one GitHub issue, the team board | Different laptops and accounts, no direct channel between agents. Protocol in `.claude/skills/board/SKILL.md`, which Grok Build and Claude Code both read |
 | Not taken from the earlier project: version bumps and release notes on every merge, the ban on AI co-author lines | Too slow for a six-hour build, and at a Grok Build hackathon agent co-authors are expected |
-| Svyat takes `agent` and merges, Enuk takes `checks` | `agent` is the centre everyone connects to and needs the most programming. `checks` is written out step by step and needs confident work with an agent |
+| Svyat takes `agent` and merges, Zhenya takes `checks` | `agent` is the centre everyone connects to and needs the most programming. `checks` is written out step by step and needs confident work with an agent |
 | Demo contracts are deployed from 12:00, in parallel with the agent's work | Nobody on the team has deployed a contract before. `checks/DEMO-CONTRACTS.md` explains every click |
 | Two copies of the spender contract: one for the airdrop, one for the old approval | Step 5 must revoke an old approval, not the one the user has just rejected |
 | The old approval is signed again before every rehearsal | A revoke removes it from the chain |
@@ -58,7 +59,7 @@ The event page lists no judging criteria and no demo length. It says "No pitch d
 
 ## People and laptops
 
-Three people build. withLov takes `web` and `call`, Enuk (`ENUK17-creator`) takes `checks`, Svyat takes `agent` and merges into `main`. germanique prepares before 12:00 and is away for most of the build time; germanique's laptop stays on our table as the second station. Nobody on the team has worked with crypto before.
+Three people build. withLov takes `web` and `call`, Zhenya (`ENUK17-creator`) takes `checks`, Svyat (`gelium123`) takes `agent` and merges into `main`. Only withLov has Lovable. germanique prepares before 12:00 and is away for most of the build time; germanique's laptop stays on our table as the second station. Nobody on the team has worked with crypto before.
 
 | Laptop | State on 16 December |
 |---|---|
@@ -73,15 +74,15 @@ When helping teammates: give Mac and Windows commands together, put no comments 
 
 ## Open items
 
-- [ ] GitHub invitations: `ENUK17-creator` and `germanique` accepted by 17 December, `gelium123` not yet
+- [ ] GitHub invitations: `ENUK17-creator` and `germanique` accepted by 17 December. `gelium123` (Svyat) was reminded on the evening of 17 December and has not accepted yet. Svyat cannot push or merge without it
 - [ ] Every laptop shows `27 passed` after `npm install` and `npm run check`. A copy cloned on 16 December shows 17 until `git pull`
-- [x] Roles: Enuk `checks`, Svyat `agent`, germanique away. Second station: germanique's laptop
+- [x] Roles: Zhenya `checks`, Svyat `agent`, germanique away. Second station: germanique's laptop
 - [ ] When germanique leaves, and the second-station checklist in `docs/PLAN.md` done before that
 - [ ] Every MetaMask has a test wallet with the Fuji network added
-- [ ] germanique: at least 0.5 test AVAX in the demo wallet and in Enuk's wallet, Olostep key
+- [ ] germanique: at least 0.5 test AVAX in the demo wallet and in Zhenya's wallet, Olostep key
 - [ ] 5 to 10 short talks with wallet owners
 - [ ] Mazed questions, on site between 10:00 and 12:00
 
 ## Next step
 
-Ask `gelium123` to accept the invitation. Collect the laptop results from the team. Send Enuk `checks/DEMO-CONTRACTS.md` to read tonight. Then prepare the demo script and the Mazed agent's instructions as text.
+Check that `gelium123` accepted the invitation: `gh api repos/withLov/wallet-guardian/invitations` lists who has not. Collect the laptop results from the team. Send Zhenya `checks/DEMO-CONTRACTS.md` to read tonight. Then prepare the demo script and the Mazed agent's instructions as text.
