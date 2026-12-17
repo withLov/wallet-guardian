@@ -1,3 +1,4 @@
 #!/bin/sh
 # Runs on every commit, on Mac and Windows (Git for Windows ships sh).
-node scripts/check-zone.mjs && npm run --silent typecheck
+# Folder and secret guard first, then the type check and the tests.
+node scripts/check-zone.mjs && npm run --silent check

@@ -1,10 +1,12 @@
 # Status and handover
 
-Last updated: 16 December 2026, evening. Read this first in a new session, then `AGENTS.md` and `docs/PLAN.md`. Update it whenever a decision changes or an open item closes.
+Last updated: 17 December 2026, afternoon. Read this first in a new session, then `AGENTS.md` and `docs/PLAN.md`. Update it whenever a decision changes or an open item closes.
 
 ## Where we are
 
-Preparation is done except for the open items below. The repository holds structure, data format, sample data, rules and plans. There is **no product code yet, on purpose**: it starts at 12:00 on 18 December.
+Preparation is done except for the open items below. The repository holds structure, data format, sample data, rules, plans, and the checks that guard them. There is **no product code yet, on purpose**: it starts at 12:00 on 18 December.
+
+On 17 December the checks from an earlier two-person project were brought over and adapted: Git hooks for commits, commit titles and pushes, the same checks as a GitHub workflow, and a team board for agents on different laptops, which is [issue #3](https://github.com/withLov/wallet-guardian/issues/3). `AGENTS.md` lists what each check refuses.
 
 ## The idea
 
@@ -30,6 +32,10 @@ Pitch, about 25 seconds:
 | Lovable draws screens only | It cannot open this repository, so its code is moved here once |
 | Code starts at 12:00 and we do not write to the organizers | Team decision. The event page has no rule about earlier code, so we take the safe reading |
 | The repository stays private | Invited people can edit it. It can be made public later |
+| Hooks and a GitHub workflow check every change | Several agents write code at once. A broken `main` costs the demo |
+| The integration owner merges only on a green `check` | A private repository on the free plan cannot protect `main` on GitHub. The pre-push hook refuses pushes to `main` on each laptop instead |
+| Agents talk through one GitHub issue, the team board | Different laptops and accounts, no direct channel between agents. Protocol in `.claude/skills/board/SKILL.md`, which Grok Build and Claude Code both read |
+| Not taken from the earlier project: version bumps and release notes on every merge, the ban on AI co-author lines | Too slow for a six-hour build, and at a Grok Build hackathon agent co-authors are expected |
 
 ## What judges seem to care about
 
@@ -57,14 +63,14 @@ Three people build. The fourth prepares before 12:00 and is away for most of the
 | Mac 1 | Needs `gh auth login` and a Git name and email |
 | Mac 2 | Homebrew could not build `gh`. Install the [official package](https://github.com/cli/cli/releases/download/v2.107.0/gh_2.107.0_macOS_universal.pkg), then `gh auth login`. The Git name was saved as "y" by mistake and needs fixing |
 
-Nobody has run this project on a Mac yet. The setup scripts from 12 December accept Node.js 20, but this project needs 22.12.
+No teammate has run this project on a Mac yet. Since 17 December GitHub runs the checks on macOS and Windows after every merge into `main`; see `gh run list --workflow check --branch main`. The setup scripts from 12 December accept Node.js 20, but this project needs 22.12.
 
 When helping teammates: give Mac and Windows commands together, put no comments inside commands, and one command per block when a program asks questions.
 
 ## Open items
 
-- [ ] Three GitHub invitations are sent and not accepted yet
-- [ ] Every laptop shows `17 passed` after `npm install` and `npm run check`
+- [ ] GitHub invitations: `ENUK17-creator` and `germanique` accepted by 17 December, `gelium123` not yet
+- [ ] Every laptop shows `27 passed` after `npm install` and `npm run check`. A copy cloned on 16 December shows 17 until `git pull`
 - [ ] Names for `checks`, `agent` and the person who is away, into `docs/PLAN.md`
 - [ ] Which laptop becomes the second station, see `docs/PLAN.md`
 - [ ] Test wallet, test AVAX, Olostep key
@@ -73,4 +79,4 @@ When helping teammates: give Mac and Windows commands together, put no comments 
 
 ## Next step
 
-Collect the names and the laptop results from the team, fill them in here and in `docs/PLAN.md`, then prepare the demo script and the Mazed agent's instructions as text.
+Collect the names and the laptop results from the team, fill them in here and in `docs/PLAN.md`. Ask `gelium123` to accept the invitation. Then prepare the demo script and the Mazed agent's instructions as text.

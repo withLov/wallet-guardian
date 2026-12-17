@@ -32,7 +32,7 @@ The laptop of the person who is away stays on our table. withLov runs a second a
 **Before its owner leaves:**
 
 - [ ] The owner signs in to Grok and GitHub personally, collects the event credits, and agrees that we use them. No passwords are shared
-- [ ] The project is cloned and shows `17 passed`, `.env` is filled in, MetaMask has a test wallet without real money
+- [ ] The project is cloned and shows `27 passed`, `.env` is filled in, MetaMask has a test wallet without real money
 - [ ] Sleep is off, the charger stays, and withLov can unlock it
 - [ ] Private chats and mail are closed, because judges may see this screen
 - [ ] In the project folder, `git config user.name` and `git config user.email` are set to withLov, so commits carry the right author. This affects only this project
