@@ -4,7 +4,7 @@ Open the repository in VS Code, start your agent in this folder, and paste the m
 
 ## checks (Builder A)
 
-> You work in the zone `checks`. Run `git fetch origin`, `git switch dev-checks` and `git merge origin/main`. Read AGENTS.md, shared/README.md, docs/PLAN.md and checks/README.md. Change only files in `checks/`. Tell me your plan in five lines, then start with `decode_tx` and its tests.
+> You work in the zone `checks`. Run `git fetch origin`, `git switch dev-checks` and `git merge origin/main`. Read AGENTS.md, shared/README.md, docs/PLAN.md, checks/README.md and checks/DEMO-CONTRACTS.md. Change only files in `checks/`. Tell me your plan in five lines. First write the two demo contracts described in checks/DEMO-CONTRACTS.md, so I can deploy them with Remix, then start with `decode_tx` and its tests.
 
 ## agent (Builder B)
 
