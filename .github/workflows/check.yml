@@ -1,0 +1,56 @@
+# The same checks as the Git hooks, on GitHub, so a skipped or missing hook is still caught.
+# A private repository on the free plan cannot block the merge button, so the integration
+# owner merges a pull request only when this workflow is green.
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # Pull requests run on Linux only, to save minutes. main and manual runs
+        # also cover the team's laptops: macOS and Windows.
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest"]' || '["ubuntu-latest", "macos-latest", "windows-latest"]') }}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          # The oldest version package.json accepts, so a newer API cannot slip in.
+          node-version: "22.12"
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+
+  guard:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      BASE: ${{ github.base_ref }}
+      BRANCH: ${{ github.head_ref }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22.12"
+      - name: Branch stays in its folder, no keys
+        if: github.base_ref == 'main'
+        run: node scripts/check-zone.mjs --pr "origin/$BASE" "$BRANCH"
+      - name: Commit titles in plain English, at most 50 characters
+        run: node scripts/check-commit.mjs --range "origin/$BASE..HEAD"

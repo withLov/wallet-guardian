@@ -1,0 +1,3 @@
+#!/bin/sh
+# Refuses pushes to main: it changes only through a pull request. Rules in scripts/check-push.mjs.
+exec node scripts/check-push.mjs

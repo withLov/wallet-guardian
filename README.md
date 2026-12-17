@@ -31,7 +31,8 @@ Then create your `.env` file:
 | `shared/` | Data format and sample data used by every folder | `dev-shared` |
 
 - [docs/STATUS.md](docs/STATUS.md): where we are, decisions and open items. Start here
-- [AGENTS.md](AGENTS.md): rules for every coding agent and person
+- [AGENTS.md](AGENTS.md): rules for every coding agent and person, and what the Git hooks check
+- [Team board](.claude/skills/board/SKILL.md): how agents on different laptops talk to each other
 - [docs/PLAN.md](docs/PLAN.md): roles, queue, timeline and demo
 - [docs/START.md](docs/START.md): first message for each agent
 - [docs/LOVABLE.md](docs/LOVABLE.md): what Lovable draws and how its code gets here
@@ -41,5 +42,5 @@ Then create your `.env` file:
 
 | Command | What it does |
 |---|---|
-| `npm run check` | Type check and tests |
+| `npm run check` | Type check and tests. Git hooks run it before every commit, and GitHub runs it on every pull request |
 | `npm run dev` | Agent server on port 8787 and web page on port 5173 (works once `agent/server.ts` and `web/index.html` exist) |

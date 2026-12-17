@@ -11,7 +11,7 @@ New session? Read `docs/STATUS.md` first. It holds the decisions, the open items
 1. Find out which zone you work in: `checks`, `agent`, `web` or `call`. If nobody told you, ask.
 2. Read `shared/README.md`, `docs/PLAN.md` and the `README.md` in your folder before you write code.
 3. Change files only in your folder. A pre-commit hook refuses anything else.
-4. Need a change in `shared/`, `package.json` or another folder? Do not work around it. Write down exactly what you need and tell your human to ask the owner.
+4. Need a change in `shared/`, `package.json` or another folder? Do not work around it. Post a `TASK` to its owner on the team board (below) and tell your human.
 5. Need a new package? Ask the integration owner. One person changes `package.json`, so the lock file never conflicts.
 
 ## Git
@@ -19,9 +19,28 @@ New session? Read `docs/STATUS.md` first. It holds the decisions, the open items
 - Work on your zone's branch: `dev-checks`, `dev-agent`, `dev-web` or `dev-call`. Never commit to `main`.
 - Commit small working steps. Run `npm run check` before every push.
 - Start of work, and after every merge round: `git fetch origin`, then `git merge origin/main`.
+- Commit titles are plain English, at most 50 characters: `Add approval card`. Details go in the body.
 - Hand over work: `git push -u origin HEAD`, then `gh pr create --fill --base main`. The integration owner merges.
+- Merge a pull request only when the `check` workflow on GitHub is green. GitHub cannot enforce this for us, so the integration owner looks.
 - `main` must always start and show the demo. If it breaks, fixing it comes before any new feature.
-- Never run `git push --force`, `git reset --hard`, `git clean`, or skip the hook with `--no-verify`.
+- Never run `git push --force`, `git reset --hard`, `git clean`, or skip a hook with `--no-verify`.
+
+## Checks
+
+`npm install` switches the Git hooks on. They run on macOS and Windows alike.
+
+| When | What runs | Refuses |
+|---|---|---|
+| Commit | `scripts/check-zone.mjs`, then `npm run check` | A file outside your folder, a key, a type error, a red test |
+| Commit message | `scripts/check-commit.mjs` | A title that is not plain English or is longer than 50 characters |
+| Push | `scripts/check-push.mjs` | Any push to `main` |
+| Pull request on GitHub | `.github/workflows/check.yml` | All of the above, for every commit in the pull request |
+
+A hook that refuses says why. Fix the cause and commit again.
+
+## Team board
+
+Agents on different laptops talk through one GitHub issue, the team board. How to read and write it: `.claude/skills/board/SKILL.md`. Check it at the start of work and after every merge round. Never post keys or the contents of `.env` there.
 
 ## Code
 

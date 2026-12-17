@@ -1,4 +1,5 @@
 // Pre-commit guard: keeps each branch inside its own folder and keeps secrets out of Git.
+// CI runs it on a whole pull request: node scripts/check-zone.mjs --pr origin/main dev-web
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -54,23 +55,34 @@ function succeeds(...args) {
   }
 }
 
-function main() {
-  const files = git("diff", "--cached", "--name-only", "-z").split("\0").filter(Boolean);
-  const added = git("diff", "--cached", "--unified=0", "--no-color", "--", ".", ":(exclude)package-lock.json")
+/** Changed files and added lines for a `git diff` range: `--cached` when committing, `base...HEAD` on a pull request. */
+function changes(range) {
+  const files = git("diff", ...range, "--name-only", "-z").split("\0").filter(Boolean);
+  const added = git("diff", ...range, "--unified=0", "--no-color", "--", ".", ":(exclude)package-lock.json")
     .split("\n")
     .filter((l) => l.startsWith("+") && !l.startsWith("+++"));
+  return { files, added };
+}
 
-  const firstCommit = !succeeds("rev-parse", "--verify", "HEAD");
-  // Merging main brings in other folders, which is fine.
-  const merging = existsSync(git("rev-parse", "--git-path", "MERGE_HEAD").trim());
-
-  const problems = secretProblems(files, added);
-  if (!firstCommit && !merging) problems.push(...zoneProblems(git("branch", "--show-current").trim(), files));
+function main([mode, base, branch]) {
+  let problems;
+  if (mode === "--pr") {
+    // CI: the same rules for the whole pull request, so a skipped or missing hook is still caught.
+    const { files, added } = changes([`${base}...HEAD`]);
+    problems = [...secretProblems(files, added), ...zoneProblems(branch, files)];
+  } else {
+    const { files, added } = changes(["--cached"]);
+    const firstCommit = !succeeds("rev-parse", "--verify", "HEAD");
+    // Merging main brings in other folders, which is fine.
+    const merging = existsSync(git("rev-parse", "--git-path", "MERGE_HEAD").trim());
+    problems = secretProblems(files, added);
+    if (!firstCommit && !merging) problems.push(...zoneProblems(git("branch", "--show-current").trim(), files));
+  }
 
   if (problems.length > 0) {
-    console.error(`Commit stopped:\n${problems.map((p) => `  - ${p}`).join("\n")}`);
+    console.error(`${mode === "--pr" ? "Pull request refused" : "Commit stopped"}:\n${problems.map((p) => `  - ${p}`).join("\n")}`);
     process.exit(1);
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2));

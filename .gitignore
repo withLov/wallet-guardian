@@ -6,3 +6,10 @@ dist/
 *.log
 .DS_Store
 Thumbs.db
+
+# Each laptop keeps its own agent settings; the shared skills are committed.
+.claude/*
+!.claude/skills/
+
+# Draft of a message for the team board, see .claude/skills/board/SKILL.md.
+.board-draft.md
