@@ -16,14 +16,14 @@ Step 5 is the one to protect: the judges see a result, not just advice.
 
 | Person | Zones | Also does |
 |---|---|---|
-| withLov, with Lovable | `web`, then `call` | Mazed, demo script |
-| Builder A: _name_ | `checks` | Demo contracts on Fuji, test set |
-| Builder B: _name_ | `agent` | Merges into `main`, owns `shared/` and `package.json`, trick test |
-| Away for most of the build: _name_ | none | Preparation before 12:00, test user in rehearsals if back |
+| withLov, with Lovable | `web`, then `call` | Mazed, demo script. The only one with Lovable: draws what any zone needs, see `docs/LOVABLE.md` |
+| Builder A: Zhenya (`ENUK17-creator`) | `checks` | Demo contracts on Fuji ([step by step](../checks/DEMO-CONTRACTS.md)), demo reset before each rehearsal, test set |
+| Builder B: Svyat (`gelium123`) | `agent` | Merges into `main`, owns `shared/` and `package.json`, trick test |
+| Away for most of the build: germanique | none | Preparation before 12:00, test user in rehearsals if back |
 
 ## Second station
 
-The laptop of the person who is away stays on our table. withLov runs a second agent on it, so `web` and `call` move at the same time, and it is the spare demo laptop.
+germanique's laptop stays on our table. withLov runs a second agent on it, so `web` and `call` move at the same time, and it is the spare demo laptop.
 
 - It gets long, clear tasks: instructions for the Mazed agent, the connection to our API, the demo script. Hard work, such as MetaMask and moving the Lovable code, stays on withLov's own laptop
 - Never more than two agents per person. Unread code costs more time than it saves
@@ -68,9 +68,9 @@ Nothing is cut. We build in this order and show what works at 16:30. Do not star
 | Time | withLov + Lovable | Builder A | Builder B |
 |---|---|---|---|
 | 10:00-12:00 | Ask the Mazed team the four questions in `call/README.md` | Keys, wallets, Wi-Fi | Keys, xAI model name |
-| 12:00-12:30 | Start Lovable with `docs/LOVABLE.md` | `decode_tx` | API with sample data |
+| 12:00-12:30 | Start Lovable with `docs/LOVABLE.md` | Agent writes the demo contracts, then `decode_tx`; Zhenya deploys them with Remix meanwhile | API with sample data |
 | 12:30-13:30 | Set up the Mazed agent on the second station while Lovable works | Contract age, public code | Grok loop |
-| 13:30-14:00 | Move the Lovable screens into `web/` once | Demo contracts on Fuji | `rules.ts` |
+| 13:30-14:00 | Move the Lovable screens into `web/` once; sign the old approval on the demo laptop | Old approval, addresses into `checks/demo-contracts.ts` | `rules.ts` |
 | **14:00** | **Merge 1:** Claim, investigation, verdict on screen. **Decide on Mazed** | same | merges |
 | 14:00-15:00 | MetaMask, then the call on the page | `listApprovals` | `/api/ask`, real checks connected |
 | **15:00** | **Merge 2:** revoke works, the call speaks the verdict | same | merges |
@@ -85,8 +85,8 @@ Nothing is cut. We build in this order and show what works at 16:30. Do not star
 ## Before Friday
 
 - [ ] Everyone: accept the GitHub invitation, then `npm install` and `npm run check` pass, so nobody downloads packages on event Wi-Fi
-- [ ] Everyone: Grok Build installed, Chrome with MetaMask and a new test wallet without real money
-- [ ] The person who will be away: test AVAX on Fuji in the demo wallet, Olostep key
-- [ ] The person who will be away: 5 to 10 short talks with wallet owners. Ask "Have you ever signed something without understanding it?" and write down the real answers
-- [ ] The person who will be away: prepare the second station, see above
+- [ ] Everyone: Grok Build installed, Chrome with MetaMask and a new test wallet without real money, with the Fuji network added (see `checks/DEMO-CONTRACTS.md`)
+- [ ] germanique: at least 0.5 test AVAX on Fuji in the demo wallet and in Zhenya's wallet, Olostep key
+- [ ] germanique: 5 to 10 short talks with wallet owners. Ask "Have you ever signed something without understanding it?" and write down the real answers
+- [ ] germanique: prepare the second station, see above
 - [ ] Be on site at 12:00 with all four people, because teams are locked then

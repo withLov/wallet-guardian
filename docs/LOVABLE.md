@@ -2,6 +2,12 @@
 
 Lovable draws the screens for `web/`. It works in its own project and cannot open this repository, so we move its code here **once**, at about 13:30. After that, edit only in `web/`. Two living copies of the same screen will drift apart.
 
+## Who uses it
+
+Only withLov has Lovable. Another zone that needs something drawn, for example `agent` for the trick page, posts a `TASK` to `web` on the team board, and withLov asks Lovable.
+
+After 13:30 Lovable may still draw **new** components, such as a demo reset button or a card nobody planned. Each new component moves here once, as a new file in `web/ui/`. A component that is already here is never redrawn in Lovable: change it in `web/`.
+
 ## Give it
 
 - The four screens in the prompt below
