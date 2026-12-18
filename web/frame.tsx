@@ -8,14 +8,14 @@ export function PageFrame(props: {
   wallet?: ReactNode;
 }) {
   return (
-    <main className="min-h-screen bg-white text-xl text-black">
+    <main className="min-h-screen bg-background text-xl text-foreground">
       {props.sample ? (
         <p className="border-b px-8 py-3" data-sample="true">
           Sample data. Not a live investigation.
         </p>
       ) : null}
       <div className="grid md:grid-cols-2">
-        <section data-slot="claim" className="border-b p-8 md:min-h-screen md:border-r md:border-b-0">
+        <section data-slot="claim" className="min-h-screen border-b md:border-r md:border-b-0">
           {props.claim}
         </section>
         <section className="flex flex-col">

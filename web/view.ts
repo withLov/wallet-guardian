@@ -25,16 +25,26 @@ export function visibleVerdict(investigation: Investigation | null): Verdict | n
   }
   const verdict = investigation.verdict;
   const redFlag = investigation.checks.some((check) => check.redFlag);
-  if (redFlag && (verdict.level !== "danger" || verdict.nextStep !== "reject")) {
+  const spokenLowersTheFlag = /\bsafe\b/i.test(verdict.spoken) && !/do not sign/i.test(verdict.spoken);
+  if (redFlag && (verdict.level !== "danger" || verdict.nextStep !== "reject" || spokenLowersTheFlag)) {
+    const flag = investigation.checks.find((check) => check.redFlag);
     return {
       level: "danger",
       headline: "Do not sign",
       whatYouLose: verdict.whatYouLose,
       nextStep: "reject",
-      spoken: verdict.spoken,
+      spoken: flag?.detail ?? "Do not sign.",
     };
   }
   return verdict;
+}
+
+/** The investigation the panels may render. A red flag replaces a verdict that tried to lower it. */
+export function shownInvestigation(investigation: Investigation | null): Investigation | null {
+  if (!investigation) return null;
+  const verdict = visibleVerdict(investigation);
+  if (!verdict || verdict === investigation.verdict) return investigation;
+  return { ...investigation, verdict };
 }
 
 /** Status line when there is no verdict to show. Null means the verdict headline takes the space. */
