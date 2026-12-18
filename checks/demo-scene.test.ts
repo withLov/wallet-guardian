@@ -115,7 +115,7 @@ test("a broken Routescan age is unknown and does not call the contract old", asy
   expect(`${broken.title} ${broken.detail}`.toLowerCase()).not.toContain("old");
 });
 
-test("hidden spender code is caution and a published token ABI is safe", async () => {
+test("hidden spender code is caution and a published recipient ABI is safe", async () => {
   const hiddenUrls: string[] = [];
   const hidden = await contractVerified(claim, {
     get: async (url) => {
@@ -135,7 +135,8 @@ test("hidden spender code is caution and a published token ABI is safe", async (
     },
   });
   expect(published).toMatchObject({ level: "safe", title: "Code is public", redFlag: false });
-  expect(publicUrls.some((url) => url.includes(token.slice(2)))).toBe(true);
+  expect(publicUrls.some((url) => url.includes(demoWallet.slice(2)))).toBe(true);
+  expect(publicUrls.some((url) => url.includes(token.slice(2)))).toBe(false);
 });
 
 test("silence about source code is unknown and does not say the code is public", async () => {

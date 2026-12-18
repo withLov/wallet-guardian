@@ -24,14 +24,29 @@ function isAddress(value: string): value is Address {
   return /^0x[\da-fA-F]{40}$/.test(value);
 }
 
+function positiveValue(value: string): boolean {
+  try {
+    return BigInt(value) > 0n;
+  } catch {
+    return false;
+  }
+}
+
+function asAddress(value: unknown): Address | null {
+  return typeof value === "string" && isAddress(value) ? value : null;
+}
+
 /**
  * approve and increaseAllowance: the spender.
  * setApprovalForAll: the operator.
- * Any other call we can read: tx.to.
- * A call we cannot read: null, and both checks stay unknown.
+ * transfer: the recipient. transferFrom: the `to` argument.
+ * Empty data and a positive value: tx.to, a native-coin send.
+ * Empty data and a zero value, or a call we cannot read: null.
  */
 export function subjectAddress(tx: TxRequest): Address | null {
-  if (tx.data === "0x" || tx.data === "0x0") return null;
+  if (tx.data === "0x" || tx.data === "0x0") {
+    return positiveValue(tx.value) ? asAddress(tx.to) : null;
+  }
   try {
     const decoded = decodeFunctionData({ abi: callAbi, data: tx.data });
     if (
@@ -39,10 +54,11 @@ export function subjectAddress(tx: TxRequest): Address | null {
       decoded.functionName === "increaseAllowance" ||
       decoded.functionName === "setApprovalForAll"
     ) {
-      const spender = decoded.args[0];
-      return isAddress(spender) ? spender : null;
+      return asAddress(decoded.args[0]);
     }
-    return isAddress(tx.to) ? tx.to : null;
+    if (decoded.functionName === "transfer") return asAddress(decoded.args[0]);
+    if (decoded.functionName === "transferFrom") return asAddress(decoded.args[1]);
+    return asAddress(tx.to);
   } catch {
     return null;
   }

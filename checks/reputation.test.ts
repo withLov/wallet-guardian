@@ -104,6 +104,29 @@ test("silence is unknown and does not say there is no scam", async () => {
   expect(result.detail.toLowerCase()).not.toContain("no scam");
 });
 
+test("a transfer on Fuji makes no request", async () => {
+  const data = encodeFunctionData({ abi: callAbi, functionName: "transfer", args: [spender, 1n] });
+  let called = false;
+  const get: HttpGet = async () => {
+    called = true;
+    return json({});
+  };
+  const result = await addressReputation(tx(data, 43113), { get });
+  expect(called).toBe(false);
+  expect(result).toMatchObject({ level: "unknown", redFlag: false });
+});
+
+test("a transfer on a mainnet asks GoPlus about the recipient", async () => {
+  const data = encodeFunctionData({ abi: callAbi, functionName: "transfer", args: [spender, 1n] });
+  const get: HttpGet = async (url) => {
+    expect(url).toBe(`https://api.gopluslabs.io/api/v1/address_security/${spender}?chain_id=43114`);
+    expect(url).not.toContain(token.slice(2));
+    return json(goPlus({ phishing_activities: "0" }));
+  };
+  const result = await addressReputation(tx(data), { get });
+  expect(result).toMatchObject({ level: "safe", redFlag: false });
+});
+
 test("runCheck uses the canned GoPlus answer", async () => {
   const run = createRunCheck({ get: async () => json(goPlus({ phishing_activities: "1" })) });
   const result = await run("address_reputation", tx(approve()));

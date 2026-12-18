@@ -97,7 +97,7 @@ test("an unreadable call is unknown and makes no request", async () => {
   expect(code).toMatchObject({ level: "unknown", redFlag: false });
 });
 
-test("a plain transfer is checked at tx.to", async () => {
+test("a plain transfer is checked at the recipient", async () => {
   const data = encodeFunctionData({ abi: callAbi, functionName: "transfer", args: [spender, 1n] });
   const urls: string[] = [];
   const get: HttpGet = async (url) => {
@@ -105,8 +105,44 @@ test("a plain transfer is checked at tx.to", async () => {
     return scripted(creation(30 * day))(url, AbortSignal.timeout(1000));
   };
   await contractAge(tx(data), { get }, now);
+  await contractVerified(tx(data), { get });
+  expect(urls.some((url) => url.includes(spender.slice(2)))).toBe(true);
+  expect(urls.some((url) => url.includes(token.slice(2)))).toBe(false);
+});
+
+test("transferFrom is checked at to, not at from or the token", async () => {
+  const sink = "0x5555555555555555555555555555555555555555" satisfies Address;
+  const data = encodeFunctionData({ abi: callAbi, functionName: "transferFrom", args: [user, sink, 1n] });
+  const urls: string[] = [];
+  const get: HttpGet = async (url) => {
+    urls.push(url);
+    return scripted(creation(30 * day))(url, AbortSignal.timeout(1000));
+  };
+  await contractAge(tx(data), { get }, now);
+  expect(urls.some((url) => url.includes(sink.slice(2)))).toBe(true);
+  expect(urls.some((url) => url.includes(user.slice(2)))).toBe(false);
+  expect(urls.some((url) => url.includes(token.slice(2)))).toBe(false);
+});
+
+test("a native coin send is checked at tx.to, and a zero value is not", async () => {
+  const urls: string[] = [];
+  const get: HttpGet = async (url) => {
+    urls.push(url);
+    return scripted(creation(30 * day))(url, AbortSignal.timeout(1000));
+  };
+  await contractAge({ ...tx("0x"), value: "1" }, { get }, now);
   expect(urls.some((url) => url.includes(token.slice(2)))).toBe(true);
-  expect(urls.some((url) => url.includes(`contractaddresses=${spender}`))).toBe(false);
+
+  let called = false;
+  const silent: HttpGet = async () => {
+    called = true;
+    return jsonResponse({});
+  };
+  const age = await contractAge({ ...tx("0x"), value: "0" }, { get: silent }, now);
+  const code = await contractVerified({ ...tx("0x0"), value: "0" }, { get: silent });
+  expect(called).toBe(false);
+  expect(age).toMatchObject({ level: "unknown", redFlag: false });
+  expect(code).toMatchObject({ level: "unknown", redFlag: false });
 });
 
 test("a contract from today is less than a day old", async () => {
