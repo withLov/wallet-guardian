@@ -1,6 +1,6 @@
 # Demo contracts on Fuji, step by step
 
-For Zhenya (`checks`) and the agent working with you. You do not need to know crypto: follow the steps in order. **Deadline 14:00**, because `web` needs the addresses for MetaMask and your checks need real contracts to test against. Start at 12:00: your agent writes the code while you click through Remix.
+For Zhenya (`checks`) and the agent working with you. You do not need to know crypto: follow the steps in order. `web` needs the addresses for MetaMask, and the checks need real contracts to test against. Your agent writes the code while you click through Remix.
 
 ## Five words you need
 
@@ -25,9 +25,9 @@ Two wallets take part:
 
 Each wallet signs only on its own laptop. Both need test AVAX.
 
-## Before 12:00
+## Wallet setup
 
-No code yet, only setup.
+MetaMask and test AVAX, before the deploy.
 
 1. **MetaMask has a test wallet** with no real money in it.
 2. **Add Fuji to MetaMask.** Network settings, add a network manually (the button names change between MetaMask versions):
@@ -44,7 +44,7 @@ No code yet, only setup.
    - If nothing works, ask the organizers or another team on site. Test AVAX is worth nothing, so people share it.
 4. **Copy the demo wallet's address** from MetaMask on the demo laptop. You need it for the token.
 
-## 12:00: the agent writes the contracts
+## The agent writes the contracts
 
 `docs/START.md` tells your agent to write them first. If it did not, paste this:
 
@@ -52,7 +52,7 @@ No code yet, only setup.
 
 `collect` is what makes the approval dangerous. It is never called in the demo.
 
-## Deploy with Remix, about 20 minutes
+## Deploy with Remix
 
 Your agent works on `decode_tx` meanwhile.
 
@@ -64,7 +64,7 @@ Your agent works on `decode_tx` meanwhile.
 6. **Deploy the spender twice.** Pick `Spender`, press Deploy and confirm, then write the address down as `airdropSpender`. Press Deploy again and confirm; this address is `oldSpender`. Write each one down right away, so the two never get mixed up.
 7. **Never press a "Verify" button.** Routescan must not know the spenders' source code, because "code is hidden" is one of the checks in the demo. Our repository is private, so having the code there is fine.
 
-## The old approval, on the demo laptop, about 5 minutes
+## The old approval, on the demo laptop
 
 The demo wallet signs this, so it happens on the demo laptop. Whoever sits there clicks, and you guide them.
 

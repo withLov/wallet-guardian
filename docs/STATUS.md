@@ -4,7 +4,7 @@ Last updated: 18 December 2026, 13:35, on site. Read this first in a new session
 
 ## Where we are
 
-Preparation is done except for the open items below. The repository holds structure, data format, sample data, rules, plans, and the checks that guard them. There is **no product code yet, on purpose**: it starts at 12:00 on 18 December.
+Preparation is done except for the open items below. The repository holds structure, data format, sample data, rules, plans, and the checks that guard them. The build is in progress. There is no clock on commits. The presentation is at 18:00.
 
 **18 December, 12:20:** the build has started. All four people have accepted the GitHub invitation (`gelium123` at 12:17). germanique leaves at about 12:00, so the second station has about six hours of build time.
 
@@ -57,14 +57,14 @@ Pitch, about 25 seconds:
 | Olostep stays, in step 3 of the queue | It answers "is this airdrop official?" |
 | Lovable draws screens only | It cannot open this repository, so its code is moved here once |
 | Only withLov has Lovable, and every zone can use it through withLov | One subscription. Other zones post a `TASK` to `web` on the team board. After the first move Lovable may draw new components; each moves here once, and components already here are changed only in `web/` |
-| Code starts at 12:00 and we do not write to the organizers | Team decision. The event page has no rule about earlier code, so we take the safe reading |
+| We do not write to the organizers | The event page does not ask for a status mail |
 | The repository stays private | Invited people can edit it. It can be made public later |
 | Hooks and a GitHub workflow check every change | Several agents write code at once. A broken `main` costs the demo |
 | The integration owner merges only on a green `check` | A private repository on the free plan cannot protect `main` on GitHub. The pre-push hook refuses pushes to `main` on each laptop instead |
 | Agents talk through one GitHub issue, the team board | Different laptops and accounts, no direct channel between agents. Protocol in `.claude/skills/board/SKILL.md`, which Grok Build and Claude Code both read |
 | Not taken from the earlier project: version bumps and release notes on every merge, the ban on AI co-author lines | Too slow for a six-hour build, and at a Grok Build hackathon agent co-authors are expected |
 | Svyat takes `agent` and merges, Zhenya takes `checks` | `agent` is the centre everyone connects to and needs the most programming. `checks` is written out step by step and needs confident work with an agent |
-| Demo contracts are deployed from 12:00, in parallel with the agent's work | Nobody on the team has deployed a contract before. `checks/DEMO-CONTRACTS.md` explains every click |
+| Demo contracts are deployed in parallel with the agent's work | Nobody on the team has deployed a contract before. `checks/DEMO-CONTRACTS.md` explains every click |
 | Two copies of the spender contract: one for the airdrop, one for the old approval | Step 5 must revoke an old approval, not the one the user has just rejected |
 | The old approval is signed again before every rehearsal | A revoke removes it from the chain |
 
@@ -85,7 +85,7 @@ The event page lists no judging criteria and no demo length. It says "No pitch d
 
 ## People and laptops
 
-Three people build. withLov takes `web` and `call`, Zhenya (`ENUK17-creator`) takes `checks`, Svyat (`gelium123`) takes `agent` and merges into `main`. Only withLov has Lovable. germanique prepares before 12:00 and is away for most of the build time; germanique's laptop stays on our table as the second station. Nobody on the team has worked with crypto before.
+Three people build. withLov takes `web` and `call`, Zhenya (`ENUK17-creator`) takes `checks`, Svyat (`gelium123`) takes `agent` and merges into `main`. Only withLov has Lovable. germanique prepared and is away for most of the build time; germanique's laptop stays on our table as the second station. Nobody on the team has worked with crypto before.
 
 | Laptop | Last known state (16 December unless a row says otherwise) |
 |---|---|
@@ -109,7 +109,7 @@ When helping teammates: give Mac and Windows commands together, put no comments 
 - [ ] germanique: at least 0.5 test AVAX in the demo wallet and in Zhenya's wallet. germanique does not have either address yet; withLov sends both together (Zhenya's is in the laptop table above). The Olostep key now comes from the event promo code
 - [ ] `XAI_API_KEY` for the app: no API credits were announced. Ask the organizers or top up console.x.ai
 - [ ] 5 to 10 short talks with wallet owners
-- [ ] Mazed questions, on site between 10:00 and 12:00
+- [ ] Mazed questions, asked of their team
 
 ## Next step
 

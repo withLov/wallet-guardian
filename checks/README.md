@@ -20,9 +20,9 @@ Build in this order: `decode_tx`, `contract_age`, `contract_verified`, `listAppr
 
 ## Also yours
 
-- **Demo contracts on Fuji, by 14:00.** The scene needs a test token and two copies of a fresh contract with unpublished code: one asks for the approval on the airdrop page, the other holds the old approval that the user revokes. Step by step, with no crypto knowledge needed: [DEMO-CONTRACTS.md](DEMO-CONTRACTS.md). Write the contracts first at 12:00, so your human deploys them while you work on `decode_tx`. Export the addresses from `checks/demo-contracts.ts`
+- **Demo contracts on Fuji.** The scene needs a test token and two copies of a fresh contract with unpublished code: one asks for the approval on the airdrop page, the other holds the old approval that the user revokes. Step by step, with no crypto knowledge needed: [DEMO-CONTRACTS.md](DEMO-CONTRACTS.md). The human deploys them while you work on `decode_tx`. Export the addresses from `checks/demo-contracts.ts`
 - **Demo reset before every rehearsal.** A revoke removes the old approval, so it is signed again before each run. See the end of [DEMO-CONTRACTS.md](DEMO-CONTRACTS.md)
-- **Test set, after 15:00.** 10 dangerous and 10 normal transactions with the expected result, run against the real agent. Report the real numbers, including misses
+- **Test set.** 10 dangerous and 10 normal transactions with the expected result, run against the real agent. Report the real numbers, including misses
 
 ## Data sources, tested on 2026-12-16 without a key
 
