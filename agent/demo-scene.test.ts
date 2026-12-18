@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dangerInvestigation, sampleApprovals } from "../shared/fixtures.ts";
+import { dangerInvestigation } from "../shared/fixtures.ts";
 import type { CheckId, CheckResult, Investigation, TokenApproval, TxRequest } from "../shared/types.ts";
 import { createApp, type ModelTurn } from "./server.ts";
 
@@ -201,16 +201,24 @@ describe("judge demo scene", () => {
       listApprovals: () => Promise.reject(new Error("source down")),
     });
     const failed = await broken.request("/api/approvals?chainId=43113&owner=0x4444444444444444444444444444444444444444");
-    expect(failed.status).toBe(200);
-    const rows = await failed.json() as TokenApproval[];
-    expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ level: "unknown" });
+    expect(failed.status).toBe(502);
+    expect(await failed.json()).toEqual({ error: "The approval list could not be read." });
 
-    const sample = createApp({ disableModel: true });
-    const owner = dangerInvestigation.tx.from;
-    const sampleResponse = await sample.request(`/api/approvals?chainId=43113&owner=${owner}`);
-    expect(await sampleResponse.json()).toEqual(sampleApprovals);
-    const other = await sample.request("/api/approvals?chainId=43113&owner=0x0000000000000000000000000000000000000001");
-    expect(await other.json()).toEqual([]);
+    let calls = 0;
+    const quiet = createApp({
+      disableModel: true,
+      listApprovals: async () => {
+        calls += 1;
+        return [];
+      },
+    });
+    const otherChain = await quiet.request("/api/approvals?chainId=1&owner=0x4444444444444444444444444444444444444444");
+    const otherRows = await otherChain.json() as TokenApproval[];
+    expect(otherRows).toHaveLength(1);
+    expect(otherRows[0]?.level).toBe("unknown");
+    expect(calls).toBe(0);
+    const none = await quiet.request("/api/approvals?chainId=43113&owner=0x4444444444444444444444444444444444444444");
+    expect(await none.json()).toEqual([]);
+    expect(calls).toBe(1);
   });
 });

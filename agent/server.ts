@@ -4,8 +4,7 @@ import OpenAI from "openai";
 import { randomUUID } from "node:crypto";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { runCheck } from "../checks/index.ts";
-import { dangerInvestigation, sampleApprovals } from "../shared/fixtures.ts";
+import { listApprovals as liveListApprovals, runCheck } from "../checks/index.ts";
 import type { Address, CheckId, CheckResult, Investigation, ListApprovals, TokenApproval, TxRequest, Verdict } from "../shared/types.ts";
 import { enforceVerdict } from "./rules.ts";
 
@@ -68,10 +67,7 @@ export interface AppOptions {
   deadlineMs?: number;
   pauseMs?: number;
   pause?: (ms: number) => Promise<void>;
-  /**
-   * Optional approval list for tests. The checks module is not wired here:
-   * its listApprovals is still a stub, and an empty list would look like a clean wallet.
-   */
+  /** Tests pass a stub. The live app uses checks/index.ts. The investigation does not call this. */
   listApprovals?: ListApprovals;
 }
 
@@ -177,6 +173,7 @@ export function createApp(options: AppOptions = {}): Hono {
   const pauseMs = options.pauseMs ?? SAMPLE_PAUSE_MS;
   const complete = options.disableModel ? null : options.complete ?? liveComplete;
   const run = options.run ?? runCheck;
+  const listApprovals = options.listApprovals ?? liveListApprovals;
   const pause = options.pause ?? ((ms: number) => new Promise<void>((resolvePromise) => setTimeout(resolvePromise, ms)));
 
   async function performCheck(id: CheckId, tx: TxRequest): Promise<CheckResult> {
@@ -381,7 +378,7 @@ export function createApp(options: AppOptions = {}): Hono {
     return context.json({ answer });
   });
 
-  // The checks export is not called. A thrown list is one unknown row, not an empty wallet.
+  // Only this route calls listApprovals. The investigation never does.
   app.get("/api/approvals", async (context) => {
     const chainText = context.req.query("chainId");
     const owner = context.req.query("owner");
@@ -389,26 +386,23 @@ export function createApp(options: AppOptions = {}): Hono {
       return context.json({ error: "chainId and a valid owner address are required." }, 400);
     }
     const chainId = Number(chainText);
-    if (options.listApprovals) {
-      try {
-        return context.json(await options.listApprovals(chainId, owner as Address));
-      } catch {
-        const unread: TokenApproval = {
-          chainId,
-          token: "0x0000000000000000000000000000000000000000",
-          tokenSymbol: "unknown",
-          spender: "0x0000000000000000000000000000000000000000",
-          allowance: "unknown",
-          level: "unknown",
-          reason: "The approval list could not be read.",
-        };
-        return context.json([unread]);
-      }
+    if (chainId !== 43113) {
+      const unread: TokenApproval = {
+        chainId,
+        token: "0x0000000000000000000000000000000000000000",
+        tokenSymbol: "unknown",
+        spender: "0x0000000000000000000000000000000000000000",
+        allowance: "unknown",
+        level: "unknown",
+        reason: "This chain is not checked here.",
+      };
+      return context.json([unread]);
     }
-    const ownerApprovals: TokenApproval[] = chainId === 43113 && owner.toLowerCase() === dangerInvestigation.tx.from.toLowerCase()
-      ? sampleApprovals.filter((approval) => approval.chainId === chainId)
-      : [];
-    return context.json(ownerApprovals);
+    try {
+      return context.json(await listApprovals(chainId, owner as Address));
+    } catch {
+      return context.json({ error: "The approval list could not be read." }, 502);
+    }
   });
 
   return app;
