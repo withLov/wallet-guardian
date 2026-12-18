@@ -6,7 +6,7 @@ import { CHECK_TIMEOUT_MS, isRecord, type Net } from "./http.ts";
 import { readBlockNumber, readCreationHash, readSourceCode, readTimestamp, routescanUrl } from "./routescan.ts";
 
 const SOURCE = "Routescan";
-const NEW_CONTRACT_SECONDS = 7 * 24 * 60 * 60;
+const NEW_CONTRACT_SECONDS = 30 * 24 * 60 * 60;
 const DAY_SECONDS = 24 * 60 * 60;
 
 function unknown(id: CheckId, detail: string): CheckResult {
@@ -24,24 +24,28 @@ function isAddress(value: string): value is Address {
   return /^0x[\da-fA-F]{40}$/.test(value);
 }
 
-/** The contract this transaction hands power to, or the contract it calls. */
+/**
+ * approve and increaseAllowance: the spender.
+ * setApprovalForAll: the operator.
+ * Any other call we can read: tx.to.
+ * A call we cannot read: null, and both checks stay unknown.
+ */
 export function subjectAddress(tx: TxRequest): Address | null {
-  if (tx.data !== "0x" && tx.data !== "0x0") {
-    try {
-      const decoded = decodeFunctionData({ abi: callAbi, data: tx.data });
-      if (
-        decoded.functionName === "approve" ||
-        decoded.functionName === "increaseAllowance" ||
-        decoded.functionName === "setApprovalForAll"
-      ) {
-        const spender = decoded.args[0];
-        return isAddress(spender) ? spender : null;
-      }
-    } catch {
-      // Not an approval. The contract being called is still worth checking.
+  if (tx.data === "0x" || tx.data === "0x0") return null;
+  try {
+    const decoded = decodeFunctionData({ abi: callAbi, data: tx.data });
+    if (
+      decoded.functionName === "approve" ||
+      decoded.functionName === "increaseAllowance" ||
+      decoded.functionName === "setApprovalForAll"
+    ) {
+      const spender = decoded.args[0];
+      return isAddress(spender) ? spender : null;
     }
+    return isAddress(tx.to) ? tx.to : null;
+  } catch {
+    return null;
   }
-  return isAddress(tx.to) ? tx.to : null;
 }
 
 async function readJson(net: Net, url: string, signal: AbortSignal): Promise<unknown> {

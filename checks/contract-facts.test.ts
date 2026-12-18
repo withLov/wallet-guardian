@@ -69,7 +69,12 @@ test("a two-day-old approval target is caution and not a red flag", async () => 
   expect(urls.some((url) => url.includes(token.slice(2)))).toBe(false);
 });
 
-test("an older contract is safe on age alone", async () => {
+test("a contract younger than 30 days is caution", async () => {
+  const result = await contractAge(tx(approve()), { get: scripted(creation(29 * day)) }, now);
+  expect(result).toMatchObject({ level: "caution", title: "Contract is 29 days old", redFlag: false });
+});
+
+test("a contract of 30 days is safe on age alone", async () => {
   const result = await contractAge(tx(approve()), { get: scripted(creation(30 * day)) }, now);
   expect(result).toMatchObject({
     id: "contract_age",
@@ -77,6 +82,31 @@ test("an older contract is safe on age alone", async () => {
     title: "Contract is 30 days old",
     redFlag: false,
   });
+});
+
+test("an unreadable call is unknown and makes no request", async () => {
+  let called = false;
+  const get: HttpGet = async () => {
+    called = true;
+    return jsonResponse({});
+  };
+  const age = await contractAge(tx("0xdeadbeef"), { get }, now);
+  const code = await contractVerified(tx("0xdeadbeef"), { get });
+  expect(called).toBe(false);
+  expect(age).toMatchObject({ level: "unknown", redFlag: false });
+  expect(code).toMatchObject({ level: "unknown", redFlag: false });
+});
+
+test("a plain transfer is checked at tx.to", async () => {
+  const data = encodeFunctionData({ abi: callAbi, functionName: "transfer", args: [spender, 1n] });
+  const urls: string[] = [];
+  const get: HttpGet = async (url) => {
+    urls.push(url);
+    return scripted(creation(30 * day))(url, AbortSignal.timeout(1000));
+  };
+  await contractAge(tx(data), { get }, now);
+  expect(urls.some((url) => url.includes(token.slice(2)))).toBe(true);
+  expect(urls.some((url) => url.includes(`contractaddresses=${spender}`))).toBe(false);
 });
 
 test("a contract from today is less than a day old", async () => {
