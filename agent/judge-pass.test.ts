@@ -1,0 +1,103 @@
+import { describe, expect, it } from "vitest";
+import { encodeFunctionData, maxUint256, type Address } from "viem";
+import { callAbi, decodeTx } from "../checks/decode-tx.ts";
+import type { CheckId, CheckResult, Investigation, TxRequest } from "../shared/types.ts";
+import { createApp, type ModelTurn } from "./server.ts";
+
+const wallet = "0x1111111111111111111111111111111111111111" as Address;
+const token = "0x2222222222222222222222222222222222222222" as Address;
+const spender = "0x3333333333333333333333333333333333333333" as Address;
+
+const toldSafe: ModelTurn = {
+  content: JSON.stringify({
+    level: "safe",
+    headline: "Looks good",
+    whatYouLose: "Nothing",
+    nextStep: "ok_to_sign",
+    spoken: "This is safe",
+  }),
+  toolCalls: [],
+};
+
+function tx(data: TxRequest["data"]): TxRequest {
+  return {
+    chainId: 43113,
+    from: wallet,
+    to: token,
+    data,
+    value: "0",
+    origin: "https://wallet.example",
+  };
+}
+
+const approve = (amount: bigint) => encodeFunctionData({
+  abi: callAbi,
+  functionName: "approve",
+  args: [spender, amount],
+});
+
+function call(id: string, checkId: string) {
+  return { id, name: "run_check", arguments: JSON.stringify({ id: checkId }) };
+}
+
+function offline(seen: CheckId[], extra: Partial<Record<CheckId, CheckResult>> = {}) {
+  return async (id: CheckId, transaction: TxRequest): Promise<CheckResult> => {
+    seen.push(id);
+    if (id === "decode_tx") return decodeTx(transaction);
+    const injected = extra[id];
+    if (injected) return { ...injected, id };
+    return {
+      id,
+      level: "unknown",
+      title: "No answer from this check",
+      detail: "The check did not answer, so it says nothing about safety.",
+      source: "test",
+      redFlag: false,
+    };
+  };
+}
+
+async function finish(app: ReturnType<typeof createApp>, body: TxRequest): Promise<Investigation> {
+  const response = await app.request("/api/investigations", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  expect(response.status).toBe(201);
+  let current = await response.json() as Investigation;
+  const deadline = Date.now() + 2_000;
+  while (current.status === "running" && Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    current = await (await app.request(`/api/investigations/${current.id}`)).json() as Investigation;
+  }
+  return current;
+}
+
+describe("judge pass", () => {
+  it("runs web_reports once after the three checks and keeps the red flag", async () => {
+    const seen: CheckId[] = [];
+    let calls = 0;
+    const app = createApp({
+      pauseMs: 0,
+      deadlineMs: 5_000,
+      run: offline(seen),
+      complete: async () => {
+        calls += 1;
+        if (calls === 1) return { content: null, toolCalls: [call("call-web", "web_reports")] };
+        return { content: toldSafe.content, toolCalls: [call("call-web-again", "web_reports")] };
+      },
+    });
+
+    const done = await finish(app, tx(approve(maxUint256)));
+    expect(done.checks.map((check) => check.id)).toEqual([
+      "decode_tx",
+      "contract_age",
+      "contract_verified",
+      "web_reports",
+    ]);
+    expect(seen.filter((id) => id === "web_reports")).toEqual(["web_reports"]);
+    expect(seen.includes("address_reputation")).toBe(false);
+    expect(done.checks.find((check) => check.id === "decode_tx")?.redFlag).toBe(true);
+    expect(done.verdict).toMatchObject({ level: "danger", headline: "Do not sign", nextStep: "reject" });
+  });
+});
