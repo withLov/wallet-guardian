@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { dangerInvestigation } from "../shared/fixtures.ts";
 import type { Address } from "../shared/types.ts";
 import { approveCalldata } from "./claim-tx.ts";
-import { claimPlan, revokePlan, TRICK_BANNER } from "./demo-flow.ts";
+import { approvalOwner, claimPlan, revokePlan, TRICK_BANNER } from "./demo-flow.ts";
 import { maxUint256 } from "viem";
 
 const token = "0x2222222222222222222222222222222222222222" as Address;
@@ -10,6 +10,13 @@ const airdrop = "0x3333333333333333333333333333333333333333" as Address;
 const oldSpender = "0x5555555555555555555555555555555555555555" as Address;
 const targets = { chainId: 43113, token, airdropSpender: airdrop, oldSpender };
 const account = "0x49c128CeE739A11d5649C3C3cA5d1aeBB5a1488a";
+
+test("approvals follow the connected account and otherwise stay on the sample", () => {
+  expect(approvalOwner({ phase: "disconnected" })).toBe(dangerInvestigation.tx.from);
+  expect(approvalOwner({ phase: "missing" })).toBe(dangerInvestigation.tx.from);
+  expect(approvalOwner({ phase: "fuji", account })).toBe(account);
+  expect(approvalOwner({ phase: "wrong-network", account, chainId: 1 })).toBe(account);
+});
 
 test("a claim without deployed contracts stays on the sample and keeps the wallet closed", () => {
   const plan = claimPlan({ targets: null, onFuji: true, account, trick: true });

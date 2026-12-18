@@ -6,6 +6,7 @@ import { resetTransaction, revokeTransaction } from "./claim-tx.ts";
 import {
   CLAIM_AMOUNT,
   CLAIM_SYMBOL,
+  approvalOwner,
   claimPlan,
   NOTHING_SIGNED,
   revokePlan,
@@ -108,7 +109,7 @@ export function App({ client, sample, trick }: { client: GuardianClient; sample:
   useEffect(() => {
     const controller = new AbortController();
     client
-      .listApprovals(dangerInvestigation.tx.chainId, dangerInvestigation.tx.from)
+      .listApprovals(dangerInvestigation.tx.chainId, approvalOwner(wallet))
       .then((rows) => {
         if (controller.signal.aborted) return;
         setApprovals(rows);
@@ -118,7 +119,7 @@ export function App({ client, sample, trick }: { client: GuardianClient; sample:
         if (!controller.signal.aborted) setApprovalsError(messageOf(error));
       });
     return () => controller.abort();
-  }, [client]);
+  }, [client, wallet]);
 
   useEffect(() => () => poll.current?.abort(), []);
 
