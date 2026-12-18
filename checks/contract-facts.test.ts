@@ -1,0 +1,157 @@
+import { encodeFunctionData, type Hex } from "viem";
+import { expect, test } from "vitest";
+import type { Address, TxRequest } from "../shared/types.ts";
+import { contractAge, contractVerified } from "./contract-facts.ts";
+import { callAbi } from "./decode-tx.ts";
+import type { HttpGet, HttpResponse, Net } from "./http.ts";
+import { createRunCheck } from "./index.ts";
+
+const user = "0x1111111111111111111111111111111111111111" satisfies Address;
+const token = "0x2222222222222222222222222222222222222222" satisfies Address;
+const spender = "0x3333333333333333333333333333333333333333" satisfies Address;
+const now = 1_800_000_000;
+const day = 24 * 60 * 60;
+
+function tx(data: Hex, chainId = 43113): TxRequest {
+  return {
+    chainId,
+    from: user,
+    to: token,
+    data,
+    value: "0",
+    origin: "https://claim-airdrop.example",
+  };
+}
+
+function approve(): Hex {
+  return encodeFunctionData({ abi: callAbi, functionName: "approve", args: [spender, 1n] });
+}
+
+function jsonResponse(body: unknown, ok = true, status = 200): HttpResponse {
+  return { ok, status, json: async () => body };
+}
+
+/** Serves canned Routescan bodies. A URL that matches nothing is a broken answer. */
+function scripted(bodies: { includes: string; body: unknown; ok?: boolean; status?: number }[]): HttpGet {
+  return async (url) => {
+    const found = bodies.find((item) => url.includes(item.includes));
+    if (!found) return jsonResponse("no", false, 500);
+    return jsonResponse(found.body, found.ok ?? true, found.status ?? 200);
+  };
+}
+
+function creation(secondsAgo: number) {
+  const timestamp = now - secondsAgo;
+  return [
+    { includes: "getcontractcreation", body: { status: "1", message: "OK", result: [{ txHash: `0x${"ab".repeat(32)}` }] } },
+    { includes: "eth_getTransactionByHash", body: { jsonrpc: "2.0", result: { blockNumber: "0x10" } } },
+    { includes: "eth_getBlockByNumber", body: { jsonrpc: "2.0", result: { timestamp: `0x${timestamp.toString(16)}` } } },
+  ];
+}
+
+test("a two-day-old approval target is caution and not a red flag", async () => {
+  const urls: string[] = [];
+  const get: HttpGet = async (url, signal) => {
+    urls.push(url);
+    expect(signal.aborted).toBe(false);
+    return scripted(creation(2 * day))(url, signal);
+  };
+  const result = await contractAge(tx(approve()), { get }, now);
+  expect(result).toEqual({
+    id: "contract_age",
+    level: "caution",
+    title: "Contract is 2 days old",
+    detail: "Scam contracts are often created shortly before they are used.",
+    source: "Routescan",
+    redFlag: false,
+  });
+  expect(urls.some((url) => url.includes(spender.slice(2)))).toBe(true);
+  expect(urls.some((url) => url.includes(token.slice(2)))).toBe(false);
+});
+
+test("an older contract is safe on age alone", async () => {
+  const result = await contractAge(tx(approve()), { get: scripted(creation(30 * day)) }, now);
+  expect(result).toMatchObject({
+    id: "contract_age",
+    level: "safe",
+    title: "Contract is 30 days old",
+    redFlag: false,
+  });
+});
+
+test("a contract from today is less than a day old", async () => {
+  const result = await contractAge(tx(approve()), { get: scripted(creation(3 * 60 * 60)) }, now);
+  expect(result).toMatchObject({ level: "caution", title: "Contract is less than a day old", redFlag: false });
+});
+
+test("a broken Routescan body is unknown and not a red flag", async () => {
+  const result = await contractAge(tx(approve()), { get: async () => jsonResponse({ status: "0", result: "NOTOK" }) }, now);
+  expect(result).toMatchObject({ id: "contract_age", level: "unknown", redFlag: false, source: "Routescan" });
+});
+
+test("a silent Routescan is unknown", async () => {
+  const get: HttpGet = async () => {
+    throw new Error("timeout");
+  };
+  const result = await contractAge(tx(approve()), { get }, now);
+  expect(result).toMatchObject({ level: "unknown", redFlag: false });
+});
+
+test("a chain Routescan does not cover is unknown and makes no request", async () => {
+  let called = false;
+  const get: HttpGet = async () => {
+    called = true;
+    return jsonResponse({});
+  };
+  const result = await contractAge(tx(approve(), 1), { get }, now);
+  expect(called).toBe(false);
+  expect(result).toMatchObject({ level: "unknown", redFlag: false });
+});
+
+test("published source is safe", async () => {
+  const net: Net = {
+    get: async (url) => {
+      expect(url).toContain("getabi");
+      expect(url).toContain(spender.slice(2));
+      return jsonResponse({ status: "1", message: "OK", result: JSON.stringify([{ type: "function", name: "collect" }]) });
+    },
+  };
+  const result = await contractVerified(tx(approve()), net);
+  expect(result).toEqual({
+    id: "contract_verified",
+    level: "safe",
+    title: "Code is public",
+    detail: "The source code of this contract is published.",
+    source: "Routescan",
+    redFlag: false,
+  });
+});
+
+test("unpublished source is caution and not a red flag", async () => {
+  const net: Net = {
+    get: async () => jsonResponse({ status: "0", message: "NOTOK", result: "Contract source code not verified" }),
+  };
+  const result = await contractVerified(tx(approve()), net);
+  expect(result).toEqual({
+    id: "contract_verified",
+    level: "caution",
+    title: "Code is hidden",
+    detail: "The author has not published the source code of this contract.",
+    source: "Routescan",
+    redFlag: false,
+  });
+});
+
+test("a rate-limit page is unknown, not hidden code", async () => {
+  const net: Net = {
+    get: async () => jsonResponse({ status: "0", message: "NOTOK", result: "Max rate limit reached" }),
+  };
+  const result = await contractVerified(tx(approve()), net);
+  expect(result).toMatchObject({ level: "unknown", redFlag: false });
+});
+
+test("runCheck uses the same canned Routescan answers", async () => {
+  const run = createRunCheck({ get: scripted(creation(2 * day)) }, now);
+  const result = await run("contract_age", tx(approve()));
+  expect(result).toMatchObject({ level: "caution", title: "Contract is 2 days old", redFlag: false });
+});
