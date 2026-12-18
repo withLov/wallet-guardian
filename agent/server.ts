@@ -4,13 +4,13 @@ import OpenAI from "openai";
 import { randomUUID } from "node:crypto";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { runCheck } from "../checks/index.ts";
 import { dangerInvestigation, sampleApprovals } from "../shared/fixtures.ts";
-import type { CheckId, CheckResult, Investigation, TokenApproval, TxRequest, Verdict } from "../shared/types.ts";
+import type { CheckId, Investigation, TokenApproval, TxRequest, Verdict } from "../shared/types.ts";
 import { enforceVerdict } from "./rules.ts";
 
-const sampleChecks = dangerInvestigation.checks;
-const checksById = new Map(sampleChecks.map((check) => [check.id, check]));
-const nextCheckIds = sampleChecks.map((check) => check.id).filter((id) => id !== "decode_tx");
+/** decode_tx always runs before these. The model chooses their order. */
+const nextCheckIds: CheckId[] = ["contract_age", "contract_verified", "address_reputation", "web_reports"];
 
 /** A model must answer inside this budget so the page still gets a verdict within 15 seconds. */
 const VERDICT_DEADLINE_MS = 12_000;
@@ -31,25 +31,10 @@ export interface ModelInput {
 export interface AppOptions {
   /** Replaces the live model. Tests pass this so they never call Grok or spend credits. */
   complete?: (input: ModelInput) => Promise<ModelTurn | null>;
-  /** Sample checks only. The live model is not called. */
+  /** The live model is not called. The checks still run. */
   disableModel?: boolean;
   deadlineMs?: number;
   pauseMs?: number;
-}
-
-function sampleCheck(id: CheckId): CheckResult {
-  const check = checksById.get(id);
-  if (!check) {
-    return {
-      id,
-      level: "unknown",
-      title: "Sample check is not available",
-      detail: "No sample result exists for this check.",
-      source: "Sample data",
-      redFlag: false,
-    };
-  }
-  return { ...check, source: `Sample data · ${check.source}` };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -152,10 +137,12 @@ export function createApp(options: AppOptions = {}): Hono {
     let stopped = false;
     let proposed: Verdict | null = null;
 
-    const addCheck = (id: CheckId) => {
-      if (stopped) return;
-      if (investigation.checks.some((check) => check.id === id)) return;
-      investigation.checks.push(sampleCheck(id));
+    const addCheck = async (id: CheckId) => {
+      if (stopped || investigation.checks.some((check) => check.id === id)) return;
+      const result = await runCheck(id, investigation.tx);
+      if (stopped || investigation.checks.some((check) => check.id === id)) return;
+      investigation.checks.push(result);
+      return result;
     };
 
     const revealRemaining = async () => {
@@ -164,7 +151,7 @@ export function createApp(options: AppOptions = {}): Hono {
         if (investigation.checks.some((check) => check.id === id)) continue;
         await pause(pauseMs);
         if (stopped || controller.signal.aborted) return;
-        addCheck(id);
+        await addCheck(id);
       }
     };
 
@@ -174,7 +161,7 @@ export function createApp(options: AppOptions = {}): Hono {
         return null;
       }
 
-      const availableIds = nextCheckIds as CheckId[];
+      const availableIds = nextCheckIds;
       const messages: OpenAI.Chat.Completions.ChatCompletionMessageParam[] = [
         {
           role: "system",
@@ -235,8 +222,12 @@ export function createApp(options: AppOptions = {}): Hono {
             if (known) {
               const id = requestedId as CheckId;
               alreadyRun.add(id);
-              addCheck(id);
-              messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(sampleCheck(id)) });
+              const result = await addCheck(id);
+              messages.push({
+                role: "tool",
+                tool_call_id: call.id,
+                content: JSON.stringify(result ?? { error: "That check is unavailable or has already run." }),
+              });
             } else {
               messages.push({
                 role: "tool",
@@ -283,7 +274,7 @@ export function createApp(options: AppOptions = {}): Hono {
       if (!modelFinished) {
         for (const id of nextCheckIds) {
           if (investigation.checks.some((check) => check.id === id)) continue;
-          investigation.checks.push(sampleCheck(id));
+          investigation.checks.push(await runCheck(id, investigation.tx));
         }
         investigation.verdict = enforceVerdict(investigation.checks, null);
       } else {
@@ -295,7 +286,7 @@ export function createApp(options: AppOptions = {}): Hono {
       stopped = true;
       for (const id of nextCheckIds) {
         if (investigation.checks.some((check) => check.id === id)) continue;
-        investigation.checks.push(sampleCheck(id));
+        investigation.checks.push(await runCheck(id, investigation.tx));
       }
       investigation.verdict = enforceVerdict(investigation.checks, null);
       investigation.status = "done";
@@ -318,7 +309,7 @@ export function createApp(options: AppOptions = {}): Hono {
       id: randomUUID(),
       status: "running",
       tx,
-      checks: [sampleCheck("decode_tx")],
+      checks: [await runCheck("decode_tx", tx)],
       verdict: null,
     };
     investigations.set(investigation.id, investigation);
@@ -361,6 +352,7 @@ export function createApp(options: AppOptions = {}): Hono {
     return context.json({ answer });
   });
 
+  // listApprovals is not called. An empty answer would not mean the wallet is clean.
   app.get("/api/approvals", (context) => {
     const chainText = context.req.query("chainId");
     const owner = context.req.query("owner");

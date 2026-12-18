@@ -79,12 +79,24 @@ describe("sample investigation API", () => {
     expect(running.verdict).toBeNull();
     expect(running.tx.origin).toBe(tx.origin);
     expect(running.checks.map((check) => check.id)).toEqual(["decode_tx"]);
-    expect(running.checks[0]).toMatchObject({ level: "danger", redFlag: true, source: expect.stringContaining("Sample data") });
+    expect(running.checks[0]).toMatchObject({
+      level: "danger",
+      redFlag: true,
+      source: "Transaction data",
+      title: "Full access to all of this token",
+    });
 
     const done = await untilDone(app, running.id);
     expect(Date.now() - startedAt).toBeLessThan(15_000);
     expect(done.status).toBe("done");
-    expect(done.checks.map((check) => check.id)).toEqual(["decode_tx", "contract_age", "contract_verified", "web_reports"]);
+    expect(done.checks.map((check) => check.id)).toEqual([
+      "decode_tx",
+      "contract_age",
+      "contract_verified",
+      "address_reputation",
+      "web_reports",
+    ]);
+    expect(done.checks.filter((check) => check.id !== "decode_tx").every((check) => check.level === "unknown" && !check.redFlag)).toBe(true);
     expect(done.verdict).toMatchObject({ level: "danger", headline: "Do not sign", nextStep: "reject" });
   });
 
@@ -166,6 +178,7 @@ describe("model verdict", () => {
     const done = await untilDone(app, (await start(app)).id);
 
     expect(done.checks.map((check) => check.id)).toEqual(["decode_tx", "web_reports"]);
+    expect(done.checks[1]).toMatchObject({ level: "unknown", redFlag: false });
     expect(done.verdict?.level).toBe("danger");
   });
 
@@ -176,7 +189,14 @@ describe("model verdict", () => {
       complete: () => Promise.reject(new Error("model unavailable")),
     });
     const failedDone = await untilDone(failed, (await start(failed)).id);
-    expect(failedDone.checks.map((check) => check.id)).toEqual(["decode_tx", "contract_age", "contract_verified", "web_reports"]);
+    expect(failedDone.checks.map((check) => check.id)).toEqual([
+      "decode_tx",
+      "contract_age",
+      "contract_verified",
+      "address_reputation",
+      "web_reports",
+    ]);
+    expect(failedDone.checks.filter((check) => check.id !== "decode_tx").every((check) => check.level === "unknown")).toBe(true);
     expect(failedDone.verdict).toMatchObject({ level: "danger", nextStep: "reject" });
 
     const stalledAt = Date.now();
@@ -189,7 +209,13 @@ describe("model verdict", () => {
     const stalledDone = await untilDone(stalled, (await start(stalled)).id);
     expect(Date.now() - stalledAt).toBeLessThan(2_000);
     expect(stalledDone.status).toBe("done");
-    expect(stalledDone.checks.map((check) => check.id)).toEqual(["decode_tx", "contract_age", "contract_verified", "web_reports"]);
+    expect(stalledDone.checks.map((check) => check.id)).toEqual([
+      "decode_tx",
+      "contract_age",
+      "contract_verified",
+      "address_reputation",
+      "web_reports",
+    ]);
     expect(stalledDone.verdict?.level).toBe("danger");
   });
 });
