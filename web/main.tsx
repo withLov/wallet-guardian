@@ -1,14 +1,14 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App.tsx";
-import { createClient } from "./client.ts";
+import { resolveClient } from "./client.ts";
 import "./styles.css";
 
 const root = document.querySelector("#root");
 if (!root) throw new Error("Missing #root");
 
 const params = new URLSearchParams(window.location.search);
-const { client, sample } = createClient({ live: params.get("api") === "live" });
+const { client, sample } = await resolveClient({ api: params.get("api") });
 
 createRoot(root).render(
   <StrictMode>
