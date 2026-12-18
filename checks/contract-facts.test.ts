@@ -122,6 +122,16 @@ test("transferFrom is checked at to, not at from or the token", async () => {
   expect(urls.some((url) => url.includes(sink.slice(2)))).toBe(true);
   expect(urls.some((url) => url.includes(user.slice(2)))).toBe(false);
   expect(urls.some((url) => url.includes(token.slice(2)))).toBe(false);
+
+  const codeUrls: string[] = [];
+  const code: HttpGet = async (url) => {
+    codeUrls.push(url);
+    return jsonResponse({ status: "0", message: "NOTOK", result: "Contract source code not verified" });
+  };
+  await contractVerified(tx(data), { get: code });
+  expect(codeUrls.some((url) => url.includes(sink.slice(2)))).toBe(true);
+  expect(codeUrls.some((url) => url.includes(user.slice(2)))).toBe(false);
+  expect(codeUrls.some((url) => url.includes(token.slice(2)))).toBe(false);
 });
 
 test("a native coin send is checked at tx.to, and a zero value is not", async () => {
@@ -130,8 +140,17 @@ test("a native coin send is checked at tx.to, and a zero value is not", async ()
     urls.push(url);
     return scripted(creation(30 * day))(url, AbortSignal.timeout(1000));
   };
-  await contractAge({ ...tx("0x"), value: "1" }, { get }, now);
+  const coin = { ...tx("0x"), value: "1" };
+  await contractAge(coin, { get }, now);
   expect(urls.some((url) => url.includes(token.slice(2)))).toBe(true);
+
+  const codeUrls: string[] = [];
+  const codeGet: HttpGet = async (url) => {
+    codeUrls.push(url);
+    return jsonResponse({ status: "0", message: "NOTOK", result: "Contract source code not verified" });
+  };
+  await contractVerified(coin, { get: codeGet });
+  expect(codeUrls.some((url) => url.includes(token.slice(2)))).toBe(true);
 
   let called = false;
   const silent: HttpGet = async () => {
