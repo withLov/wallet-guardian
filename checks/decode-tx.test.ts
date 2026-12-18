@@ -1,6 +1,6 @@
 import { encodeFunctionData, maxUint256, type Hex } from "viem";
 import { expect, test } from "vitest";
-import type { Address, CheckId, TxRequest } from "../shared/types.ts";
+import type { Address, TxRequest } from "../shared/types.ts";
 import { callAbi } from "./decode-tx.ts";
 import { runCheck } from "./index.ts";
 
@@ -108,11 +108,4 @@ test("an unknown call is unknown and not a red flag", async () => {
   });
 });
 
-test("checks that are not built yet stay unknown", async () => {
-  const ids: CheckId[] = ["web_reports"];
-  for (const id of ids) {
-    const result = await runCheck(id, tx("0x"));
-    expect(result).toMatchObject({ id, level: "unknown", redFlag: false });
-  }
-});
 

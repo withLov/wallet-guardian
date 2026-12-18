@@ -7,7 +7,12 @@ export interface HttpResponse {
 }
 
 export type HttpGet = (url: string, signal: AbortSignal) => Promise<HttpResponse>;
-export type HttpPost = (url: string, body: unknown, signal: AbortSignal) => Promise<HttpResponse>;
+export type HttpPost = (
+  url: string,
+  body: unknown,
+  signal: AbortSignal,
+  headers?: Record<string, string>,
+) => Promise<HttpResponse>;
 
 export interface Net {
   get: HttpGet;
@@ -26,10 +31,10 @@ export function liveNet(): Net {
         json: () => response.json() as Promise<unknown>,
       };
     },
-    post: async (url, body, signal) => {
+    post: async (url, body, signal, headers) => {
       const response = await fetch(url, {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": "application/json", ...headers },
         body: JSON.stringify(body),
         signal,
       });
