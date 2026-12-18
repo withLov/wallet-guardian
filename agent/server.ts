@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { runCheck } from "../checks/index.ts";
 import { dangerInvestigation, sampleApprovals } from "../shared/fixtures.ts";
-import type { CheckId, CheckResult, Investigation, TokenApproval, TxRequest, Verdict } from "../shared/types.ts";
+import type { Address, CheckId, CheckResult, Investigation, ListApprovals, TokenApproval, TxRequest, Verdict } from "../shared/types.ts";
 import { enforceVerdict } from "./rules.ts";
 
 /** Fixed order. decode_tx is already on the response before these two run. */
@@ -68,6 +68,11 @@ export interface AppOptions {
   deadlineMs?: number;
   pauseMs?: number;
   pause?: (ms: number) => Promise<void>;
+  /**
+   * Optional approval list for tests. The checks module is not wired here:
+   * its listApprovals is still a stub, and an empty list would look like a clean wallet.
+   */
+  listApprovals?: ListApprovals;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -376,14 +381,30 @@ export function createApp(options: AppOptions = {}): Hono {
     return context.json({ answer });
   });
 
-  // listApprovals is not called. An empty answer would not mean the wallet is clean.
-  app.get("/api/approvals", (context) => {
+  // The checks export is not called. A thrown list is one unknown row, not an empty wallet.
+  app.get("/api/approvals", async (context) => {
     const chainText = context.req.query("chainId");
     const owner = context.req.query("owner");
     if (!chainText || !/^\d+$/.test(chainText) || !owner || !/^0x[\da-fA-F]{40}$/.test(owner)) {
       return context.json({ error: "chainId and a valid owner address are required." }, 400);
     }
     const chainId = Number(chainText);
+    if (options.listApprovals) {
+      try {
+        return context.json(await options.listApprovals(chainId, owner as Address));
+      } catch {
+        const unread: TokenApproval = {
+          chainId,
+          token: "0x0000000000000000000000000000000000000000",
+          tokenSymbol: "unknown",
+          spender: "0x0000000000000000000000000000000000000000",
+          allowance: "unknown",
+          level: "unknown",
+          reason: "The approval list could not be read.",
+        };
+        return context.json([unread]);
+      }
+    }
     const ownerApprovals: TokenApproval[] = chainId === 43113 && owner.toLowerCase() === dangerInvestigation.tx.from.toLowerCase()
       ? sampleApprovals.filter((approval) => approval.chainId === chainId)
       : [];
