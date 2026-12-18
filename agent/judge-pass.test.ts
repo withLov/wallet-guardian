@@ -35,6 +35,11 @@ const approve = (amount: bigint) => encodeFunctionData({
   functionName: "approve",
   args: [spender, amount],
 });
+const transfer = encodeFunctionData({
+  abi: callAbi,
+  functionName: "transfer",
+  args: [spender, 1n],
+});
 
 function call(id: string, checkId: string) {
   return { id, name: "run_check", arguments: JSON.stringify({ id: checkId }) };
@@ -128,6 +133,35 @@ describe("judge pass", () => {
     ]);
     expect(seen.filter((id) => id === "address_reputation")).toEqual(["address_reputation"]);
     expect(seen.filter((id) => id === "web_reports")).toEqual(["web_reports"]);
+    expect(done.verdict).toMatchObject({ level: "danger", headline: "Do not sign", nextStep: "reject" });
+  });
+
+  it("keeps a red flag from web_reports when the transfer itself is quiet", async () => {
+    const seen: CheckId[] = [];
+    let calls = 0;
+    const report: CheckResult = {
+      id: "web_reports",
+      level: "danger",
+      title: "People report this as a scam",
+      detail: "People report this site as a scam.",
+      source: "Olostep",
+      redFlag: true,
+    };
+    const app = createApp({
+      pauseMs: 0,
+      deadlineMs: 5_000,
+      run: offline(seen, { web_reports: report }),
+      complete: async () => {
+        calls += 1;
+        if (calls === 1) return { content: null, toolCalls: [call("call-web", "web_reports")] };
+        return toldSafe;
+      },
+    });
+
+    const done = await finish(app, tx(transfer));
+    const decode = done.checks.find((check) => check.id === "decode_tx");
+    expect(decode?.redFlag).toBe(false);
+    expect(done.checks.find((check) => check.id === "web_reports")?.redFlag).toBe(true);
     expect(done.verdict).toMatchObject({ level: "danger", headline: "Do not sign", nextStep: "reject" });
   });
 });
