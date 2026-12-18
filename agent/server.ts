@@ -4,9 +4,8 @@ import OpenAI from "openai";
 import { randomUUID } from "node:crypto";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { runCheck } from "../checks/index.ts";
-import { dangerInvestigation, sampleApprovals } from "../shared/fixtures.ts";
-import type { CheckId, CheckResult, Investigation, TokenApproval, TxRequest, Verdict } from "../shared/types.ts";
+import { listApprovals as liveListApprovals, runCheck } from "../checks/index.ts";
+import type { Address, CheckId, CheckResult, Investigation, ListApprovals, TokenApproval, TxRequest, Verdict } from "../shared/types.ts";
 import { enforceVerdict } from "./rules.ts";
 
 /** Fixed order. decode_tx is already on the response before these two run. */
@@ -68,6 +67,8 @@ export interface AppOptions {
   deadlineMs?: number;
   pauseMs?: number;
   pause?: (ms: number) => Promise<void>;
+  /** Tests pass a stub. The live app uses checks/index.ts. The investigation does not call this. */
+  listApprovals?: ListApprovals;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -172,6 +173,7 @@ export function createApp(options: AppOptions = {}): Hono {
   const pauseMs = options.pauseMs ?? SAMPLE_PAUSE_MS;
   const complete = options.disableModel ? null : options.complete ?? liveComplete;
   const run = options.run ?? runCheck;
+  const listApprovals = options.listApprovals ?? liveListApprovals;
   const pause = options.pause ?? ((ms: number) => new Promise<void>((resolvePromise) => setTimeout(resolvePromise, ms)));
 
   async function performCheck(id: CheckId, tx: TxRequest): Promise<CheckResult> {
@@ -376,18 +378,31 @@ export function createApp(options: AppOptions = {}): Hono {
     return context.json({ answer });
   });
 
-  // listApprovals is not called. An empty answer would not mean the wallet is clean.
-  app.get("/api/approvals", (context) => {
+  // Only this route calls listApprovals. The investigation never does.
+  app.get("/api/approvals", async (context) => {
     const chainText = context.req.query("chainId");
     const owner = context.req.query("owner");
     if (!chainText || !/^\d+$/.test(chainText) || !owner || !/^0x[\da-fA-F]{40}$/.test(owner)) {
       return context.json({ error: "chainId and a valid owner address are required." }, 400);
     }
     const chainId = Number(chainText);
-    const ownerApprovals: TokenApproval[] = chainId === 43113 && owner.toLowerCase() === dangerInvestigation.tx.from.toLowerCase()
-      ? sampleApprovals.filter((approval) => approval.chainId === chainId)
-      : [];
-    return context.json(ownerApprovals);
+    if (chainId !== 43113) {
+      const unread: TokenApproval = {
+        chainId,
+        token: "0x0000000000000000000000000000000000000000",
+        tokenSymbol: "unknown",
+        spender: "0x0000000000000000000000000000000000000000",
+        allowance: "unknown",
+        level: "unknown",
+        reason: "This chain is not checked here.",
+      };
+      return context.json([unread]);
+    }
+    try {
+      return context.json(await listApprovals(chainId, owner as Address));
+    } catch {
+      return context.json({ error: "The approval list could not be read." }, 502);
+    }
   });
 
   return app;

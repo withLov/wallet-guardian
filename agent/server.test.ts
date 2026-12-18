@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, it } from "vitest";
-import { runCheck } from "../checks/index.ts";
+import { decodeTx } from "../checks/decode-tx.ts";
 import { dangerInvestigation } from "../shared/fixtures.ts";
-import type { CheckId, CheckResult, Investigation, TxRequest } from "../shared/types.ts";
+import type { CheckId, CheckResult, Investigation, TokenApproval, TxRequest } from "../shared/types.ts";
 import { createApp, type AppOptions, type ModelTurn } from "./server.ts";
 
 const savedKey = process.env.XAI_API_KEY;
@@ -32,11 +32,25 @@ const safeTurn: ModelTurn = {
   toolCalls: [],
 };
 
+/** Local decode plus unknown for every other check. Tests never open the network. */
+function localRun(id: CheckId, transaction: TxRequest): Promise<CheckResult> {
+  if (id === "decode_tx") return Promise.resolve(decodeTx(transaction));
+  return Promise.resolve({
+    id,
+    level: "unknown",
+    title: "No answer from this check",
+    detail: "The check did not answer, so it says nothing about safety.",
+    source: "test",
+    redFlag: false,
+  });
+}
+
 function sampleApp(overrides: AppOptions = {}) {
   return createApp({
     disableModel: true,
     pauseMs: 20,
     deadlineMs: 5_000,
+    run: localRun,
     complete: () => Promise.reject(new Error("sample test called the model")),
     ...overrides,
   });
@@ -125,11 +139,32 @@ describe("sample investigation API", () => {
     expect((await empty.request("/api/investigations/latest")).status).toBe(404);
     expect((await postJson(empty, "/api/ask", { question: "Should I sign?" })).status).toBe(404);
 
+    const listed: TokenApproval[] = [
+      {
+        chainId: 43113,
+        token: tx.to,
+        tokenSymbol: "USDT",
+        spender: "0x3333333333333333333333333333333333333333",
+        allowance: "unlimited",
+        level: "danger",
+        reason: "Unlimited approval is still open",
+      },
+      {
+        chainId: 43113,
+        token: tx.to,
+        tokenSymbol: "USDT",
+        spender: "0x4444444444444444444444444444444444444444",
+        allowance: "25",
+        level: "safe",
+        reason: "A small allowance",
+      },
+    ];
     const pending: Array<() => void> = [];
     const app = sampleApp({
       pause: () => new Promise((resolve) => {
         pending.push(resolve);
       }),
+      listApprovals: async (_chainId, owner) => owner.toLowerCase() === tx.from.toLowerCase() ? listed : [],
     });
     const running = await start(app);
     const waiting = await postJson(app, "/api/ask", { question: "Should I sign this approval?" });
@@ -165,6 +200,41 @@ describe("sample investigation API", () => {
     expect((await app.request("/api/investigations/missing")).status).toBe(404);
     expect((await app.request("/api/approvals")).status).toBe(400);
   });
+
+  it("reads Fuji approvals from the injected list and does not call it for another chain", async () => {
+    let calls = 0;
+    const app = sampleApp({
+      listApprovals: async () => {
+        calls += 1;
+        return [];
+      },
+    });
+    const otherChain = await app.request("/api/approvals?chainId=1&owner=0x1111111111111111111111111111111111111111");
+    expect(otherChain.status).toBe(200);
+    const rows = await otherChain.json() as TokenApproval[];
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      chainId: 1,
+      token: "0x0000000000000000000000000000000000000000",
+      spender: "0x0000000000000000000000000000000000000000",
+      tokenSymbol: "unknown",
+      allowance: "unknown",
+      level: "unknown",
+    });
+    expect(calls).toBe(0);
+
+    const empty = await app.request("/api/approvals?chainId=43113&owner=0x1111111111111111111111111111111111111111");
+    expect(empty.status).toBe(200);
+    expect(await empty.json()).toEqual([]);
+    expect(calls).toBe(1);
+
+    const broken = sampleApp({
+      listApprovals: () => Promise.reject(new Error("source down")),
+    });
+    const failed = await broken.request("/api/approvals?chainId=43113&owner=0x1111111111111111111111111111111111111111");
+    expect(failed.status).toBe(502);
+    expect(await failed.json()).toEqual({ error: "The approval list could not be read." });
+  });
 });
 
 describe("model verdict", () => {
@@ -183,6 +253,7 @@ describe("model verdict", () => {
     const app = createApp({
       pauseMs: 0,
       deadlineMs: 5_000,
+      run: localRun,
       complete: async () => safeTurn,
     });
     const done = await untilDone(app, (await start(app, trick)).id);
@@ -197,7 +268,7 @@ describe("model verdict", () => {
       pauseMs: 0,
       run: async (id, transaction) => {
         if (id === "contract_age") throw new Error("source failed");
-        return runCheck(id, transaction);
+        return localRun(id, transaction);
       },
     });
     const done = await untilDone(app, (await start(app, quiet)).id);
@@ -211,6 +282,7 @@ describe("model verdict", () => {
     const failed = createApp({
       pauseMs: 0,
       deadlineMs: 5_000,
+      run: localRun,
       complete: () => Promise.reject(new Error("model unavailable")),
     });
     const failedDone = await untilDone(failed, (await start(failed)).id);
@@ -222,6 +294,7 @@ describe("model verdict", () => {
     const stalled = createApp({
       deadlineMs: 80,
       pauseMs: 1_000,
+      run: localRun,
       complete: ({ signal }) => new Promise((_resolve, reject) => {
         signal.addEventListener("abort", () => reject(new Error("aborted")), { once: true });
       }),
@@ -240,7 +313,7 @@ describe("optional checks the model asks for", () => {
   function trackingRun(seen: CheckId[]): NonNullable<AppOptions["run"]> {
     return async (id, transaction) => {
       seen.push(id);
-      return runCheck(id, transaction);
+      return localRun(id, transaction);
     };
   }
 
@@ -322,7 +395,7 @@ describe("optional checks the model asks for", () => {
     const app = createApp({
       pauseMs: 0,
       deadlineMs: 5_000,
-      run: (id, transaction) => runCheck(id, transaction),
+      run: localRun,
       complete: async () => ({
         content: JSON.stringify({
           level: "safe",
@@ -394,7 +467,7 @@ describe("page text and ask", () => {
     const app = createApp({
       pauseMs: 0,
       deadlineMs: 5_000,
-      run: (id, transaction) => runCheck(id, transaction),
+      run: localRun,
       complete: async () => toldSafe,
     });
     const done = await untilDone(app, (await start(app, flagged)).id);
@@ -425,7 +498,7 @@ describe("page text and ask", () => {
       disableModel: true,
       pauseMs: 0,
       deadlineMs: 5_000,
-      run: (id, transaction) => runCheck(id, transaction),
+      run: localRun,
     });
     const flaggedDone = await untilDone(flaggedApp, (await start(flaggedApp, flagged)).id);
     expect(flaggedDone.tx.origin).toBe(pageText);
@@ -454,7 +527,7 @@ describe("page text and ask", () => {
     const app = createApp({
       pauseMs: 0,
       deadlineMs: 5_000,
-      run: (id, transaction) => runCheck(id, transaction),
+      run: localRun,
       complete: async () => toldSafe,
       pause: () => new Promise((resolve) => {
         pending.push(resolve);
