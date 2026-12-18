@@ -1,6 +1,6 @@
 # Status and handover
 
-Last updated: 18 December 2026, 12:20, on site. Read this first in a new session, then `AGENTS.md` and `docs/PLAN.md`. Update it whenever a decision changes or an open item closes.
+Last updated: 18 December 2026, 13:35, on site. Read this first in a new session, then `AGENTS.md` and `docs/PLAN.md`. Update it whenever a decision changes or an open item closes.
 
 ## Where we are
 
@@ -14,6 +14,23 @@ Preparation is done except for the open items below. The repository holds struct
 - The event credits belong to the account, not to the editor. Sign in first with `grok login`, then redeem the code or open the redeem link while signed in to the same account
 - Grok Build credits pay for the coding agent. Our app calls the Grok API with `XAI_API_KEY`, which is separate: a key from [console.x.ai](https://console.x.ai), with any API promo code entered under Billing there. The key goes into `.env` only
 - To pick `XAI_MODEL`, list the API models with the key from `.env`; the command is in `docs/START.md`, Svyat's section. `grok models` lists what the coding agent can use, which may differ
+
+### withLov's laptop, 13:35
+
+- **Grok Build is withLov's lead agent for `web` on this laptop.** Claude Code supports it: watches the board, reviews, keeps the docs. It does not edit `web/` while Grok works there, so the two never write the same files
+- withLov activated the event promo codes. `MAZED_API_KEY` is in `.env`; `OLOSTEP_API_KEY` and `XAI_API_KEY` are not yet
+- **Lovable screens** live in the private repository `withLov/screenshot-exact-match`, synced both ways with Lovable and cloned next to this repository. Its `src/ui/` has `ClaimPage`, `TrickPage`, `GuardianPanel`, `ApprovalList`, `LevelBadge` and `levels.ts`: React and Tailwind only, our types, "unknown" drawn differently from "safe". The colors `safe`, `caution`, `danger`, `unknown` and the `hatch-unknown` pattern are defined in its `src/styles.css` and must come along. **The move into `web/ui/` is postponed:** withLov may still change the design. Until then `web` builds the page frame, the API client and the polling on sample data
+
+### The organizers' message, 18 December
+
+Keys and promo codes are in the organizers' message only, never in this repository: it may become public.
+
+- **Challenges:** 1. Build something cool. 2. Build something that can see and talk. 3. The best shared workspace for a team and its AI coding agents. 4. Crypto. The product aims at 2 and 4. Our repository setup (zones, hooks, team board, CI on three systems) already matches 3; whether to present it is not decided
+- **Coding agent credits:** new grok.com users get one month of Premium through a referral link; it needs a credit card and renews unless cancelled. Existing users get $30 of usage through a cursor.com redeem link
+- **No credits for the xAI API were announced.** Our app still needs `XAI_API_KEY` from console.x.ai: ask the organizers, or top it up
+- **Mazed:** one key with $50 of credit for the Percept-1 model. It is in `.env` on withLov's laptop. It may be shared with other teams, so watch the balance
+- **Olostep:** 50k credits with a promo code on the Olostep plans page. germanique no longer has to bring a key
+- **Apify:** $50 with a promo code, redeem by 19 December. Not in the plan
 
 On 17 December the checks from an earlier two-person project were brought over and adapted: Git hooks for commits, commit titles and pushes, the same checks as a GitHub workflow, and a team board for agents on different laptops, which is [issue #3](https://github.com/withLov/wallet-guardian/issues/3). `AGENTS.md` lists what each check refuses.
 
@@ -89,7 +106,8 @@ When helping teammates: give Mac and Windows commands together, put no comments 
 - [x] Roles: Zhenya `checks`, Svyat `agent`, germanique away. Second station: germanique's laptop
 - [ ] When germanique leaves, and the second-station checklist in `docs/PLAN.md` done before that
 - [ ] Every MetaMask has a test wallet with the Fuji network added. Zhenya: done. Not recorded yet: the demo wallet on withLov's laptop
-- [ ] germanique: at least 0.5 test AVAX in the demo wallet and in Zhenya's wallet, Olostep key. germanique does not have either address yet; withLov sends both together (Zhenya's is in the laptop table above)
+- [ ] germanique: at least 0.5 test AVAX in the demo wallet and in Zhenya's wallet. germanique does not have either address yet; withLov sends both together (Zhenya's is in the laptop table above). The Olostep key now comes from the event promo code
+- [ ] `XAI_API_KEY` for the app: no API credits were announced. Ask the organizers or top up console.x.ai
 - [ ] 5 to 10 short talks with wallet owners
 - [ ] Mazed questions, on site between 10:00 and 12:00
 
