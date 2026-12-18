@@ -109,7 +109,7 @@ test("an unknown call is unknown and not a red flag", async () => {
 });
 
 test("checks that are not built yet stay unknown", async () => {
-  const ids: CheckId[] = ["address_reputation", "web_reports"];
+  const ids: CheckId[] = ["web_reports"];
   for (const id of ids) {
     const result = await runCheck(id, tx("0x"));
     expect(result).toMatchObject({ id, level: "unknown", redFlag: false });
