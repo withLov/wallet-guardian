@@ -5,6 +5,7 @@ export function PageFrame(props: {
   claim: ReactNode;
   guardian: ReactNode;
   approvals: ReactNode;
+  wallet?: ReactNode;
 }) {
   return (
     <main className="min-h-screen bg-white text-xl text-black">
@@ -18,6 +19,11 @@ export function PageFrame(props: {
           {props.claim}
         </section>
         <section className="flex flex-col">
+          {props.wallet ? (
+            <div data-slot="wallet" className="border-b p-8">
+              {props.wallet}
+            </div>
+          ) : null}
           <div data-slot="guardian" className="flex-1 p-8">
             {props.guardian}
           </div>
