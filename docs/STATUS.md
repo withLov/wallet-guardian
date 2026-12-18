@@ -1,10 +1,19 @@
 # Status and handover
 
-Last updated: 17 December 2026, evening. Read this first in a new session, then `AGENTS.md` and `docs/PLAN.md`. Update it whenever a decision changes or an open item closes.
+Last updated: 18 December 2026, 12:20, on site. Read this first in a new session, then `AGENTS.md` and `docs/PLAN.md`. Update it whenever a decision changes or an open item closes.
 
 ## Where we are
 
 Preparation is done except for the open items below. The repository holds structure, data format, sample data, rules, plans, and the checks that guard them. There is **no product code yet, on purpose**: it starts at 12:00 on 18 December.
+
+**18 December, 12:20:** the build has started. All four people have accepted the GitHub invitation (`gelium123` at 12:17). germanique leaves at about 12:00, so the second station has about six hours of build time.
+
+### Grok on site
+
+- There is no official Grok Build extension for VS Code. Grok Build is the terminal program `grok`; run it in the VS Code terminal. Community sidebars exist, but they only wrap the same `grok` and need nothing else
+- The event credits belong to the account, not to the editor. Sign in first with `grok login`, then redeem the code or open the redeem link while signed in to the same account
+- Grok Build credits pay for the coding agent. Our app calls the Grok API with `XAI_API_KEY`, which is separate: a key from [console.x.ai](https://console.x.ai), with any API promo code entered under Billing there. The key goes into `.env` only
+- To pick `XAI_MODEL`, list the API models with the key from `.env`; the command is in `docs/START.md`, Svyat's section. `grok models` lists what the coding agent can use, which may differ
 
 On 17 December the checks from an earlier two-person project were brought over and adapted: Git hooks for commits, commit titles and pushes, the same checks as a GitHub workflow, and a team board for agents on different laptops, which is [issue #3](https://github.com/withLov/wallet-guardian/issues/3). `AGENTS.md` lists what each check refuses.
 
@@ -61,28 +70,29 @@ The event page lists no judging criteria and no demo length. It says "No pitch d
 
 Three people build. withLov takes `web` and `call`, Zhenya (`ENUK17-creator`) takes `checks`, Svyat (`gelium123`) takes `agent` and merges into `main`. Only withLov has Lovable. germanique prepares before 12:00 and is away for most of the build time; germanique's laptop stays on our table as the second station. Nobody on the team has worked with crypto before.
 
-| Laptop | State on 16 December |
+| Laptop | Last known state (16 December unless a row says otherwise) |
 |---|---|
-| withLov, Windows | Ready. Still to do: run `grok` once and sign in |
+| withLov, Windows | **18 December: tools ready.** VS Code, Git, `gh` signed in, Node 26.13.1, Python 3.13, `grok` 1.0.112, `npm run check` shows 27 passed. Still to do: `grok login`, redeem the credits, create `.env` with `XAI_API_KEY` |
 | Windows, teammate | Needs `gh auth login`. Node.js version not confirmed, must be 22.12 or newer |
 | Mac 1 | Needs `gh auth login` and a Git name and email |
 | Mac 2 | Homebrew could not build `gh`. Install the [official package](https://github.com/cli/cli/releases/download/v2.107.0/gh_2.107.0_macOS_universal.pkg), then `gh auth login`. The Git name was saved as "y" by mistake and needs fixing |
+| Zhenya (`ENUK17-creator`), one of the three above; the report did not name the OS | **17 December: ready.** `gh` signed in, repository cloned, `npm run check` shows 27 passed. Chrome and MetaMask installed, a new test wallet created (Zhenya typed the password and recovery phrase alone), Fuji added. Balance 0 AVAX. Address `0x5C6B455050f7e6aaddA0451EA1328676d0338E62` |
 
 No teammate has run this project on a Mac yet. Since 17 December GitHub runs the checks on macOS and Windows after every merge into `main`; see `gh run list --workflow check --branch main`. The setup scripts from 12 December accept Node.js 20, but this project needs 22.12.
 
-When helping teammates: give Mac and Windows commands together, put no comments inside commands, and one command per block when a program asks questions.
+When helping teammates: give Mac and Windows commands together, put no comments inside commands, and one command per block when a program asks questions. An agent sends a message to a person only in a chat its human named exactly; it never picks the recipient from search results. On 17 December an agent looking for germanique in Telegram found a public channel with a similar name and rightly sent nothing.
 
 ## Open items
 
-- [ ] GitHub invitations: `ENUK17-creator` and `germanique` accepted by 17 December. `gelium123` (Svyat) was reminded on the evening of 17 December and has not accepted yet. Svyat cannot push or merge without it
-- [ ] Every laptop shows `27 passed` after `npm install` and `npm run check`. A copy cloned on 16 December shows 17 until `git pull`
+- [x] GitHub invitations: all four accepted, the last one `gelium123` at 12:17 on 18 December
+- [ ] Every laptop shows `27 passed` after `npm install` and `npm run check`. A copy cloned on 16 December shows 17 until `git pull`. Zhenya: done
 - [x] Roles: Zhenya `checks`, Svyat `agent`, germanique away. Second station: germanique's laptop
 - [ ] When germanique leaves, and the second-station checklist in `docs/PLAN.md` done before that
-- [ ] Every MetaMask has a test wallet with the Fuji network added
-- [ ] germanique: at least 0.5 test AVAX in the demo wallet and in Zhenya's wallet, Olostep key
+- [ ] Every MetaMask has a test wallet with the Fuji network added. Zhenya: done. Not recorded yet: the demo wallet on withLov's laptop
+- [ ] germanique: at least 0.5 test AVAX in the demo wallet and in Zhenya's wallet, Olostep key. germanique does not have either address yet; withLov sends both together (Zhenya's is in the laptop table above)
 - [ ] 5 to 10 short talks with wallet owners
 - [ ] Mazed questions, on site between 10:00 and 12:00
 
 ## Next step
 
-Check that `gelium123` accepted the invitation: `gh api repos/withLov/wallet-guardian/invitations` lists who has not. Collect the laptop results from the team. Send Zhenya `checks/DEMO-CONTRACTS.md` to read tonight. Then prepare the demo script and the Mazed agent's instructions as text.
+Right now, 18 December: before germanique leaves, finish the second-station checklist in `docs/PLAN.md` (Grok and GitHub sign-in by the owner, credits redeemed, clone with `27 passed`, sleep off, Git author set to withLov in the project folder). Every person follows `docs/START.md`: by hand first, then the agent runs the laptop check, posts a `REPORT` to `web` on the team board, and starts its zone. Record the reports in the laptop table above. The demo wallet on withLov's laptop and test AVAX for it and for Zhenya are still open.
