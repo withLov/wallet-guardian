@@ -1,0 +1,38 @@
+import type { CheckId, CheckResult, ListApprovals, RunCheck } from "../shared/types.ts";
+import { decodeTx } from "./decode-tx.ts";
+
+function notConnected(id: CheckId, source: string): CheckResult {
+  return {
+    id,
+    level: "unknown",
+    title: "No answer from this check",
+    detail: "This check is not connected yet, so it says nothing about safety.",
+    source,
+    redFlag: false,
+  };
+}
+
+function failed(id: CheckId): CheckResult {
+  return {
+    id,
+    level: "unknown",
+    title: "No answer from this check",
+    detail: "The check failed, so it says nothing about safety.",
+    source: "checks",
+    redFlag: false,
+  };
+}
+
+export const runCheck: RunCheck = async (id, tx) => {
+  try {
+    if (id === "decode_tx") return decodeTx(tx);
+    if (id === "contract_age" || id === "contract_verified") return notConnected(id, "Routescan");
+    if (id === "address_reputation") return notConnected(id, "GoPlus");
+    return notConnected(id, "Olostep");
+  } catch {
+    return failed(id);
+  }
+};
+
+/** Not built yet. An empty list is not a finished scan of the wallet. */
+export const listApprovals: ListApprovals = async () => [];
