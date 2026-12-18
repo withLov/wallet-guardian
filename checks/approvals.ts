@@ -8,7 +8,7 @@ const FUJI_CHAIN_ID = 43113;
 const FUJI_RPC = "https://api.avax-test.network/ext/bc/C/rpc";
 const APPROVAL_TOPIC = "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925";
 const ZERO = "0x0000000000000000000000000000000000000000" satisfies Address;
-const UNREAD = "The approval list could not be read, so this says nothing about the wallet.";
+const UNREAD = "Routescan could not be read, so this says nothing about safety.";
 
 const readAbi = [
   {
@@ -120,7 +120,7 @@ function decodeSymbol(data: Hex): string {
 }
 
 async function readPair(net: Net, chainId: number, owner: Address, pair: Pair, signal: AbortSignal): Promise<TokenApproval | null> {
-  const missed = unknownRow(chainId, pair.token, pair.spender, "The current allowance could not be read, so this says nothing about safety.");
+  const missed = unknownRow(chainId, pair.token, pair.spender, "Fuji did not return this allowance, so this says nothing about safety.");
   try {
     const allowanceData = encodeFunctionData({ abi: readAbi, functionName: "allowance", args: [owner, pair.spender] });
     const decimalsData = encodeFunctionData({ abi: readAbi, functionName: "decimals" });

@@ -94,6 +94,21 @@ test("NOT_FOUND and silence are unknown and do not say there are no reports", as
   });
 });
 
+test("an HTTP error and an empty body are unknown", async () => {
+  await withKey("test-key", async () => {
+    const http = await webReports(tx(claim()), { get: async () => json({}), post: async () => json({}, false) });
+    expect(http).toMatchObject({ level: "unknown", redFlag: false, source: "Olostep" });
+    expect(http.detail).toContain("Olostep");
+    expect(http.detail).toContain("says nothing about safety");
+    expect(http.detail).not.toMatch(/\bsafe\b/i);
+
+    const empty = await webReports(tx(claim()), { get: async () => json({}), post: async () => json({}) });
+    expect(empty).toMatchObject({ level: "unknown", redFlag: false });
+    expect(empty.detail).toContain("says nothing about safety");
+    expect(empty.title).not.toBe("No known web reports");
+  });
+});
+
 test("an empty key makes no request", async () => {
   await withKey("", async () => {
     let called = false;

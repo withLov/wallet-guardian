@@ -1,6 +1,6 @@
 # Demo contracts on Fuji, step by step
 
-For Zhenya (`checks`) and the agent working with you. You do not need to know crypto: follow the steps in order. **Deadline 14:00**, because `web` needs the addresses for MetaMask and your checks need real contracts to test against. Start at 12:00: your agent writes the code while you click through Remix.
+For Zhenya (`checks`) and the agent working with you. You do not need to know crypto: follow the steps in order. `web` needs the addresses for MetaMask, and the checks need real contracts to test against. The agent writes the code while you click through Remix.
 
 ## Five words you need
 
@@ -25,7 +25,7 @@ Two wallets take part:
 
 Each wallet signs only on its own laptop. Both need test AVAX.
 
-## Before 12:00
+## Setup
 
 No code yet, only setup.
 
@@ -44,7 +44,7 @@ No code yet, only setup.
    - If nothing works, ask the organizers or another team on site. Test AVAX is worth nothing, so people share it.
 4. **Copy the demo wallet's address** from MetaMask on the demo laptop. You need it for the token.
 
-## 12:00: the agent writes the contracts
+## The agent writes the contracts
 
 `docs/START.md` tells your agent to write them first. If it did not, paste this:
 

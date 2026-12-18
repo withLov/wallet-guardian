@@ -98,6 +98,14 @@ test("a plain transfer does not grant access", async () => {
   });
 });
 
+function saysNothing(detail: string): void {
+  expect(detail).toContain("Transaction data");
+  expect(detail).toContain("says nothing about safety");
+  expect(detail).not.toMatch(/\bsafe\b/i);
+  expect(detail.toLowerCase()).not.toContain("no risk");
+  expect(detail).not.toContain("риска нет");
+}
+
 test("an unknown call is unknown and not a red flag", async () => {
   const result = await runCheck("decode_tx", tx("0xdeadbeef"));
   expect(result).toMatchObject({
@@ -106,6 +114,13 @@ test("an unknown call is unknown and not a red flag", async () => {
     redFlag: false,
     source: "Transaction data",
   });
+  saysNothing(result.detail);
+});
+
+test("empty call data is unknown and not a red flag", async () => {
+  const result = await runCheck("decode_tx", tx("0x"));
+  expect(result).toMatchObject({ level: "unknown", redFlag: false });
+  saysNothing(result.detail);
 });
 
 
