@@ -265,7 +265,8 @@ export function createApp(options: AppOptions = {}): Hono {
             if (call.id.length > 0) replies.push({ callId: call.id, body });
           }
 
-          if (added === 0) return parseModelVerdict(turn.content);
+          // A skipped repeat is not the final answer. The model may ask for the other check next.
+          if (added === 0 && turn.toolCalls.length === 0) return parseModelVerdict(turn.content);
 
           const toolCalls = turn.toolCalls.filter((call) => call.id.length > 0).map((call) => ({
             id: call.id,

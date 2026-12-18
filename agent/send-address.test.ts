@@ -226,4 +226,81 @@ describe("address check before a send", () => {
     expect(seen.includes("address_reputation")).toBe(false);
     expect(done.verdict?.spoken).toBe(usdtSpoken);
   });
+
+  it("keeps one web report after a repeated address check", async () => {
+    const seen: CheckId[] = [];
+    const approvals = { calls: 0 };
+    let calls = 0;
+    const app = createApp({
+      pauseMs: 0,
+      deadlineMs: 5_000,
+      run: offline(seen),
+      listApprovals: () => {
+        approvals.calls += 1;
+        return Promise.resolve([]);
+      },
+      complete: async () => {
+        calls += 1;
+        if (calls === 1) {
+          return {
+            content: null,
+            toolCalls: [{ id: "again", name: "run_check", arguments: JSON.stringify({ id: "address_reputation" }) }],
+          };
+        }
+        if (calls === 2) {
+          return {
+            content: null,
+            toolCalls: [{ id: "web", name: "run_check", arguments: JSON.stringify({ id: "web_reports" }) }],
+          };
+        }
+        return toldSafe;
+      },
+    });
+    const done = await finish(app, tx(transfer));
+    expect(seen.filter((id) => id === "address_reputation")).toEqual(["address_reputation"]);
+    expect(seen.filter((id) => id === "web_reports")).toEqual(["web_reports"]);
+    expect(done.checks.filter((check) => check.id === "web_reports")).toHaveLength(1);
+    expect(done.checks.map((check) => check.id)).toEqual([
+      "decode_tx",
+      "contract_age",
+      "contract_verified",
+      "address_reputation",
+      "web_reports",
+    ]);
+    expect(approvals.calls).toBe(0);
+  });
+
+  it("keeps the USDT phrase when reputation also raises a red flag", async () => {
+    const spenderDetail = "This spender is on a scam list.";
+    const seen: CheckId[] = [];
+    let calls = 0;
+    const app = createApp({
+      pauseMs: 0,
+      deadlineMs: 5_000,
+      run: offline(seen, {
+        address_reputation: {
+          id: "address_reputation",
+          level: "danger",
+          title: "Reported spender",
+          detail: spenderDetail,
+          source: "test",
+          redFlag: true,
+        },
+      }),
+      complete: async () => {
+        calls += 1;
+        if (calls === 1) {
+          return {
+            content: null,
+            toolCalls: [{ id: "rep", name: "run_check", arguments: JSON.stringify({ id: "address_reputation" }) }],
+          };
+        }
+        return toldSafe;
+      },
+    });
+    const done = await finish(app, tx(approve(maxUint256)));
+    expect(done.checks.find((check) => check.id === "address_reputation")?.redFlag).toBe(true);
+    expect(done.verdict?.spoken).toBe(usdtSpoken);
+    expect(done.verdict?.spoken).not.toContain(spenderDetail);
+  });
 });
