@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { maxUint256 } from "viem";
 import { dangerInvestigation } from "../shared/fixtures.ts";
 import type { Address } from "../shared/types.ts";
-import { approveCalldata, claimTransaction, revokeTransaction, walletRequest } from "./claim-tx.ts";
+import { approveCalldata, claimTransaction, resetTransaction, revokeTransaction, walletRequest } from "./claim-tx.ts";
 
 const drainer = "0x3333333333333333333333333333333333333333" as Address;
 const token = "0x2222222222222222222222222222222222222222" as Address;
@@ -23,6 +23,19 @@ test("a claim asks the airdrop spender for unlimited access", () => {
   expect(tx.data).toBe(dangerInvestigation.tx.data);
   expect(tx.value).toBe("0");
   expect(tx.chainId).toBe(43113);
+});
+
+test("reset asks the old spender for unlimited access", () => {
+  const oldSpender = "0x4444444444444444444444444444444444444444" as Address;
+  const tx = resetTransaction(holder, "rehearsal reset", {
+    chainId: 43113,
+    token,
+    airdropSpender: drainer,
+    oldSpender,
+  });
+  expect(tx.to).toBe(token);
+  expect(tx.data).toBe(approveCalldata(oldSpender, maxUint256));
+  expect(tx.data).not.toBe(approveCalldata(drainer, maxUint256));
 });
 
 test("revoke sets the allowance to zero", () => {

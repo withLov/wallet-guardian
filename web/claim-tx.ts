@@ -38,6 +38,18 @@ export function claimTransaction(from: Address, origin: string, targets: DemoTar
   };
 }
 
+/** Puts the old unlimited approval back before the next rehearsal. The wallet still has to show it. */
+export function resetTransaction(from: Address, origin: string, targets: DemoTargets): TxRequest {
+  return {
+    chainId: targets.chainId,
+    from,
+    to: targets.token,
+    data: approveCalldata(targets.oldSpender, maxUint256),
+    value: "0",
+    origin,
+  };
+}
+
 /** Revoke is approve(spender, 0). It does not grant access. */
 export function revokeTransaction(
   from: Address,

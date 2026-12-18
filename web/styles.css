@@ -1,1 +1,59 @@
 @import "tailwindcss";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-panel: var(--panel);
+  --color-panel-raised: var(--panel-raised);
+  --color-panel-muted: var(--panel-muted);
+  --color-line: var(--line);
+  --color-safe: var(--safe);
+  --color-safe-foreground: var(--safe-foreground);
+  --color-caution: var(--caution);
+  --color-caution-foreground: var(--caution-foreground);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-unknown: var(--unknown);
+  --color-unknown-foreground: var(--unknown-foreground);
+  --color-lure: var(--lure);
+  --color-lure-foreground: var(--lure-foreground);
+  --color-lure-muted: var(--lure-muted);
+  --color-lure-accent: var(--lure-accent);
+  --color-lure-accent-foreground: var(--lure-accent-foreground);
+  --color-lure-coin: var(--lure-coin);
+  --color-lure-verified: var(--lure-verified);
+  --color-lure-verified-foreground: var(--lure-verified-foreground);
+}
+
+:root {
+  --background: oklch(0.17 0.025 255);
+  --foreground: oklch(0.97 0.008 255);
+  --panel: oklch(0.22 0.028 255);
+  --panel-raised: oklch(0.27 0.03 255);
+  --panel-muted: oklch(0.82 0.02 255);
+  --line: oklch(0.4 0.03 255);
+  --safe: oklch(0.8 0.17 155);
+  --safe-foreground: oklch(0.2 0.06 155);
+  --caution: oklch(0.86 0.16 88);
+  --caution-foreground: oklch(0.24 0.06 80);
+  --danger: oklch(0.7 0.2 25);
+  --danger-foreground: oklch(0.16 0.05 25);
+  --unknown: oklch(0.8 0.015 255);
+  --unknown-foreground: oklch(0.2 0.02 255);
+  --lure: oklch(0.97 0.03 95);
+  --lure-foreground: oklch(0.22 0.06 290);
+  --lure-muted: oklch(0.42 0.05 290);
+  --lure-accent: oklch(0.52 0.25 290);
+  --lure-accent-foreground: oklch(0.99 0 0);
+  --lure-coin: oklch(0.83 0.17 85);
+  --lure-verified: oklch(0.5 0.14 150);
+  --lure-verified-foreground: oklch(0.99 0 0);
+}
+
+@utility hatch-unknown {
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--unknown) 16%, transparent) 0 10px,
+    transparent 10px 22px
+  );
+}

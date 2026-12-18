@@ -40,6 +40,8 @@ test("a red flag stays danger and reject", () => {
   expect(shown?.nextStep).toBe("reject");
   expect(shown?.headline).toBe("Do not sign");
   expect(shown?.whatYouLose).toBe("All USDT in this wallet");
+  expect(shown?.spoken).toBe("This is an unlimited approval. The contract could take every USDT you have now or receive later.");
+  expect(shown?.spoken).not.toMatch(/\bsafe\b/i);
 });
 
 test("a finished investigation with no red flag keeps its verdict", () => {
