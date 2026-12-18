@@ -40,7 +40,7 @@ If anything failed, stop and ask your human before the next step.
 node --env-file=.env -e "fetch('https://api.x.ai/v1/models',{headers:{Authorization:'Bearer '+process.env.XAI_API_KEY}}).then(r=>r.json()).then(j=>console.log(j.data?j.data.map(m=>m.id).join('\n'):j))"
 ```
 
-Merge rounds are at 14:00, 15:00 and 16:00 (`docs/PLAN.md`). Look at the board at each one.
+There is no clock on commits. Merge a pull request when the `check` workflow is green. Look at the board when you start and after each merge. The presentation is at 18:00.
 
 ## withLov, own laptop: zone `web`
 

@@ -9,7 +9,7 @@ Branch `dev-call`. You own the Mazed call and the demo itself.
 
 ## First thing to do: settle Mazed
 
-Mazed has no public documentation yet, so ask their team between 10:00 and 12:00, before the build starts:
+Mazed has no public documentation yet, so ask their team:
 
 1. Can the agent see a shared screen on our plan, and how do we turn that on?
 2. Can it call our HTTP API during a call? Does it need a public address?
@@ -18,7 +18,7 @@ Mazed has no public documentation yet, so ask their team between 10:00 and 12:00
 
 Mazed runs in the cloud and cannot reach `localhost`. If it needs a public address, ask the integration owner which tunnel to use, and close the tunnel after the demo.
 
-**Decision at 14:00.** If Mazed cannot reach our API by then, it gets the finished verdict as text at the start of the call, and the web screen carries the demo.
+If Mazed cannot reach our API, it gets the finished verdict as text at the start of the call, and the web screen carries the demo.
 
 ## The call agent's behaviour
 
