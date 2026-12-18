@@ -2,7 +2,7 @@ import { encodeFunctionData, maxUint256, type Hex } from "viem";
 import { expect, test } from "vitest";
 import type { Address, CheckId, TxRequest } from "../shared/types.ts";
 import { callAbi } from "./decode-tx.ts";
-import { listApprovals, runCheck } from "./index.ts";
+import { runCheck } from "./index.ts";
 
 const user = "0x1111111111111111111111111111111111111111" satisfies Address;
 const token = "0x2222222222222222222222222222222222222222" satisfies Address;
@@ -109,13 +109,10 @@ test("an unknown call is unknown and not a red flag", async () => {
 });
 
 test("checks that are not built yet stay unknown", async () => {
-  const ids: CheckId[] = ["contract_age", "contract_verified", "address_reputation", "web_reports"];
+  const ids: CheckId[] = ["web_reports"];
   for (const id of ids) {
     const result = await runCheck(id, tx("0x"));
     expect(result).toMatchObject({ id, level: "unknown", redFlag: false });
   }
 });
 
-test("listApprovals is not a scan yet", async () => {
-  await expect(listApprovals(43113, user)).resolves.toEqual([]);
-});
