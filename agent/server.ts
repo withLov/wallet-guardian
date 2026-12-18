@@ -202,6 +202,25 @@ export function createApp(options: AppOptions = {}): Hono {
       }
     };
 
+    const sendsValue = () => {
+      const decode = investigation.checks.find((check) => check.id === "decode_tx");
+      return decode?.title === "This sends tokens" || decode?.title === "This sends the chain's coin";
+    };
+
+    /** One address check after the three required checks. A send still gets it when no model is called. */
+    const addSendReputation = async (withPause: boolean) => {
+      if (!sendsValue()) return;
+      if (investigation.checks.some((check) => check.id === "address_reputation")) return;
+      if (!laterCheckIds.every((id) => investigation.checks.some((check) => check.id === id))) return;
+      if (withPause) {
+        if (stopped || controller.signal.aborted) return;
+        await pause(pauseMs);
+        if (stopped || controller.signal.aborted) return;
+        if (investigation.checks.some((check) => check.id === "address_reputation")) return;
+      }
+      investigation.checks.push(await performCheck("address_reputation", investigation.tx));
+    };
+
     const askModel = async (): Promise<Verdict | null> => {
       if (!complete || stopped || controller.signal.aborted) return null;
       const messages: OpenAI.Chat.Completions.ChatCompletionMessageParam[] = [
@@ -269,6 +288,7 @@ export function createApp(options: AppOptions = {}): Hono {
     const work = (async () => {
       try {
         await revealInOrder();
+        await addSendReputation(true);
         proposed = await askModel();
       } catch {
         proposed = null;
@@ -297,6 +317,7 @@ export function createApp(options: AppOptions = {}): Hono {
           if (investigation.checks.some((check) => check.id === id)) continue;
           investigation.checks.push(await performCheck(id, investigation.tx));
         }
+        await addSendReputation(false);
         investigation.verdict = enforceVerdict(investigation.checks, null);
       } else {
         stopped = true;
@@ -309,6 +330,7 @@ export function createApp(options: AppOptions = {}): Hono {
         if (investigation.checks.some((check) => check.id === id)) continue;
         investigation.checks.push(await performCheck(id, investigation.tx));
       }
+      await addSendReputation(false);
       investigation.verdict = enforceVerdict(investigation.checks, null);
       investigation.status = "done";
     }
