@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { dangerInvestigation } from "../shared/fixtures.ts";
 import type { Address, Investigation, TokenApproval } from "../shared/types.ts";
 import type { GuardianClient } from "./api.ts";
+import { markFirstRevoked, rehearsalBeat } from "./beats.ts";
 import { resetTransaction, revokeTransaction } from "./claim-tx.ts";
 import {
   CLAIM_AMOUNT,
@@ -17,10 +18,12 @@ import { loadDemoTargets } from "./demo-targets.ts";
 import { PageFrame } from "./frame.tsx";
 import { isAbortError } from "./poll.ts";
 import { ApprovalList, type ApprovalState } from "./ui/ApprovalList.tsx";
+import { BeatStrip } from "./ui/BeatStrip.tsx";
 import { ClaimPage } from "./ui/ClaimPage.tsx";
 import { DemoReset } from "./ui/DemoReset.tsx";
 import { FujiGate } from "./ui/FujiGate.tsx";
 import { GuardianPanel } from "./ui/GuardianPanel.tsx";
+import { SampleEnding } from "./ui/SampleEnding.tsx";
 import { SigningSheet } from "./ui/SigningSheet.tsx";
 import { SpokenLine } from "./ui/SpokenLine.tsx";
 import { TrickPage } from "./ui/TrickPage.tsx";
@@ -267,6 +270,17 @@ export function App({ client, sample, trick }: { client: GuardianClient; sample:
   };
   const callStatus = busy || investigation?.status === "running" ? "in_progress" : "idle";
   const states = approvals.map((approval) => rowState[rowKey(approval)] ?? "open");
+  const beat = rehearsalBeat({
+    investigation,
+    approvalCount: approvals.length,
+    anyRevoked: states.some((state) => state === "revoked"),
+  });
+
+  function showSampleEnding() {
+    const first = approvals[0];
+    if (!first) return;
+    setRowState((current) => markFirstRevoked([rowKey(first)], current));
+  }
 
   return (
     <>
@@ -284,6 +298,7 @@ export function App({ client, sample, trick }: { client: GuardianClient; sample:
         }
         guardian={
           <div className="flex flex-col gap-6">
+            <BeatStrip beat={beat} sample={sample} />
             <GuardianPanel investigation={shownInvestigation(investigation)} callStatus={callStatus} video={null} />
             {investigationError ? (
               <p className="rounded-3xl border-4 border-dashed border-unknown p-6 text-2xl hatch-unknown">
@@ -302,6 +317,7 @@ export function App({ client, sample, trick }: { client: GuardianClient; sample:
               onRevoke={(approval) => void onRevoke(approval)}
             />
             <DemoReset busy={resetBusy} onReset={() => void onReset()} />
+            {sample ? <SampleEnding onPlay={showSampleEnding} /> : null}
           </div>
         }
       />

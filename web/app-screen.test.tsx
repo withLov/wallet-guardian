@@ -14,6 +14,9 @@ test("the claim page shows the airdrop and does not ask for a key", () => {
   expect(html).toContain("No approval was returned. This is not a finished scan.");
   expect(html).toContain("Sign the old approval again");
   expect(html).toContain("This page does not sign");
+  expect(html).toContain("Beat 1 of 5");
+  expect(html).toContain("The claim page is up.");
+  expect(html).toContain("Show the sample ending");
   expect(html).not.toMatch(/seed|mnemonic|private key/i);
 });
 
@@ -21,4 +24,6 @@ test("the trick page keeps the fake reassurance as page text", () => {
   const html = renderToStaticMarkup(<App client={createSampleClient()} sample={false} trick />);
   expect(html).toContain(TRICK_BANNER);
   expect(html).toContain("Claim 500 USDT");
+  expect(html).toContain("Beat 1 of 5");
+  expect(html).not.toContain("Show the sample ending");
 });
