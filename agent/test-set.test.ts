@@ -3,6 +3,7 @@ import { encodeFunctionData, maxUint256, type Address, type Hex } from "viem";
 import { callAbi, decodeTx } from "../checks/decode-tx.ts";
 import type { CheckId, CheckResult, Investigation, TxRequest } from "../shared/types.ts";
 import { createApp } from "./server.ts";
+import { speakTestSet } from "./test-set-summary.ts";
 
 const wallet = "0x1111111111111111111111111111111111111111" as Address;
 const token = "0x2222222222222222222222222222222222222222" as Address;
@@ -121,5 +122,27 @@ describe("twenty transactions", () => {
       expect(done.verdict?.nextStep, scene.name).not.toBe("ok_to_sign");
       expect(done.verdict?.headline, scene.name).not.toBe("Do not sign");
     }
+  });
+
+  it("reads the offline counts aloud and is not a measurement on live wallets", async () => {
+    let dangerousOnDoNotSign = 0;
+    for (const scene of dangerous) {
+      const done = await finish(app, scene.tx);
+      if (done.verdict?.headline === "Do not sign" && done.verdict.level === "danger") dangerousOnDoNotSign += 1;
+    }
+    let ordinaryWithoutRedFlag = 0;
+    let ordinaryDecodeUnknown = 0;
+    for (const scene of ordinary) {
+      const done = await finish(app, scene.tx);
+      if (!done.checks.some((check) => check.redFlag)) ordinaryWithoutRedFlag += 1;
+      if (done.checks.find((check) => check.id === "decode_tx")?.level === "unknown") ordinaryDecodeUnknown += 1;
+    }
+    const spoken = speakTestSet({ dangerousOnDoNotSign, ordinaryWithoutRedFlag, ordinaryDecodeUnknown });
+    expect(dangerousOnDoNotSign).toBe(10);
+    expect(ordinaryWithoutRedFlag).toBe(10);
+    expect(ordinaryDecodeUnknown).toBe(2);
+    expect(spoken).toBe("10 dangerous transactions stayed on Do not sign. 10 ordinary transactions got no red flag. 2 ordinary transactions had an unknown decode: an empty call and unreadable data. This is not a measurement on live wallets.");
+    expect(spoken.toLowerCase()).not.toContain("accuracy");
+    expect(spoken).not.toContain("%");
   });
 });

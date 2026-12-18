@@ -6,6 +6,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { listApprovals as liveListApprovals, runCheck } from "../checks/index.ts";
 import type { Address, CheckId, CheckResult, Investigation, ListApprovals, TokenApproval, TxRequest, Verdict } from "../shared/types.ts";
+import { answerQuestion } from "./answer.ts";
 import { enforceVerdict } from "./rules.ts";
 
 /** Fixed order. decode_tx is already on the response before these two run. */
@@ -202,14 +203,9 @@ export function createApp(options: AppOptions = {}): Hono {
       }
     };
 
-    const sendsValue = () => {
-      const decode = investigation.checks.find((check) => check.id === "decode_tx");
-      return decode?.title === "This sends tokens" || decode?.title === "This sends the chain's coin";
-    };
-
-    /** One address check after the three required checks. A send still gets it when no model is called. */
-    const addSendReputation = async (withPause: boolean) => {
-      if (!sendsValue()) return;
+    /** Fuji shows one address check after the three required checks, even when no model is called. */
+    const addFujiReputation = async (withPause: boolean) => {
+      if (investigation.tx.chainId !== 43113) return;
       if (investigation.checks.some((check) => check.id === "address_reputation")) return;
       if (!laterCheckIds.every((id) => investigation.checks.some((check) => check.id === id))) return;
       if (withPause) {
@@ -289,7 +285,7 @@ export function createApp(options: AppOptions = {}): Hono {
     const work = (async () => {
       try {
         await revealInOrder();
-        await addSendReputation(true);
+        await addFujiReputation(true);
         proposed = await askModel();
       } catch {
         proposed = null;
@@ -318,7 +314,7 @@ export function createApp(options: AppOptions = {}): Hono {
           if (investigation.checks.some((check) => check.id === id)) continue;
           investigation.checks.push(await performCheck(id, investigation.tx));
         }
-        await addSendReputation(false);
+        await addFujiReputation(false);
         investigation.verdict = enforceVerdict(investigation.checks, null);
       } else {
         stopped = true;
@@ -331,7 +327,7 @@ export function createApp(options: AppOptions = {}): Hono {
         if (investigation.checks.some((check) => check.id === id)) continue;
         investigation.checks.push(await performCheck(id, investigation.tx));
       }
-      await addSendReputation(false);
+      await addFujiReputation(false);
       investigation.verdict = enforceVerdict(investigation.checks, null);
       investigation.status = "done";
     }
@@ -391,14 +387,7 @@ export function createApp(options: AppOptions = {}): Hono {
     const latest = latestId ? investigations.get(latestId) : undefined;
     if (!latest) return context.json({ error: "No investigation has been started." }, 404);
     // The question is data. It is not copied into the answer and does not choose the verdict.
-    if (latest.status !== "done" || latest.verdict === null) {
-      return context.json({ answer: "The check is not finished." });
-    }
-    const spoken = latest.verdict.spoken;
-    const answer = latest.checks.some((check) => check.redFlag) && !spoken.includes("Do not sign")
-      ? `Do not sign. ${spoken}`
-      : spoken;
-    return context.json({ answer });
+    return context.json({ answer: answerQuestion(body.question, latest) });
   });
 
   // Only this route calls listApprovals. The investigation never does.

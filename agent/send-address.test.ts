@@ -33,9 +33,9 @@ const toldSafe: ModelTurn = {
   toolCalls: [],
 };
 
-function tx(data: TxRequest["data"], value = "0"): TxRequest {
+function tx(data: TxRequest["data"], value = "0", chainId = 43113): TxRequest {
   return {
-    chainId: 43113,
+    chainId,
     from: wallet,
     to: token,
     data,
@@ -140,13 +140,14 @@ describe("address check before a send", () => {
     expect(seen.filter((id) => id === "address_reputation")).toEqual(["address_reputation"]);
   });
 
-  it("does not run address_reputation for an approval unless the model asks", async () => {
-    const scenes = [tx(approve(maxUint256)), tx(increase(maxUint256)), tx(operator)];
+  it("does not add address_reputation on a chain other than Fuji", async () => {
+    const scenes = [tx(approve(maxUint256), "0", 1), tx(increase(maxUint256), "0", 1), tx(operator, "0", 1), tx(transfer, "0", 1)];
     for (const scene of scenes) {
       const seen: CheckId[] = [];
       const done = await finish(appFor(seen), scene);
-      expect(done.checks.some((check) => check.id === "address_reputation")).toBe(false);
+      expect(done.checks.map((check) => check.id)).toEqual(["decode_tx", "contract_age", "contract_verified"]);
       expect(seen.includes("address_reputation")).toBe(false);
+      expect(done.checks.some((check) => check.id === "web_reports")).toBe(false);
     }
   });
 
@@ -223,8 +224,11 @@ describe("address check before a send", () => {
   it("keeps the USDT phrase for an unlimited approval", async () => {
     const seen: CheckId[] = [];
     const done = await finish(appFor(seen), tx(approve(maxUint256)));
-    expect(seen.includes("address_reputation")).toBe(false);
+    expect(seen.filter((id) => id === "address_reputation")).toEqual(["address_reputation"]);
+    expect(done.checks.find((check) => check.id === "address_reputation")).toMatchObject({ level: "unknown", redFlag: false });
+    expect(done.checks.some((check) => check.id === "web_reports")).toBe(false);
     expect(done.verdict?.spoken).toBe(usdtSpoken);
+    expect(done.verdict?.level).not.toBe("safe");
   });
 
   it("keeps one web report after a repeated address check", async () => {
