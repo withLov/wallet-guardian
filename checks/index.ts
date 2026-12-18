@@ -4,6 +4,7 @@ import { contractAge, contractVerified } from "./contract-facts.ts";
 import { decodeTx } from "./decode-tx.ts";
 import { liveNet, type Net } from "./http.ts";
 import { addressReputation } from "./reputation.ts";
+import { webReports } from "./web-reports.ts";
 
 function notConnected(id: CheckId, source: string): CheckResult {
   return {
@@ -34,7 +35,8 @@ export function createRunCheck(net: Net, nowSeconds = Date.now() / 1000): RunChe
       if (id === "contract_age") return await contractAge(tx, net, nowSeconds);
       if (id === "contract_verified") return await contractVerified(tx, net);
       if (id === "address_reputation") return await addressReputation(tx, net);
-      return notConnected(id, "Olostep");
+      if (id === "web_reports") return await webReports(tx, net);
+      return notConnected(id, "checks");
     } catch {
       return failed(id);
     }
