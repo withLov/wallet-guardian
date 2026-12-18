@@ -5,6 +5,8 @@ import type { GuardianClient } from "./api.ts";
 import { PageFrame } from "./frame.tsx";
 import { isAbortError } from "./poll.ts";
 import { ApprovalList, ClaimPage, GuardianPanel, TrickPage } from "./screens.tsx";
+import { WalletBar } from "./wallet-bar.tsx";
+import { browserProvider, connectWallet, readWallet, switchToFuji, type WalletPhase } from "./wallet.ts";
 import { watchInvestigation } from "./watch.ts";
 
 function messageOf(error: unknown): string {
@@ -19,7 +21,56 @@ export function App({ client, sample, trick }: { client: GuardianClient; sample:
   const [approvalsError, setApprovalsError] = useState<string | null>(null);
   const [revokeNote, setRevokeNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [wallet, setWallet] = useState<WalletPhase>({ phase: "disconnected" });
+  const [walletError, setWalletError] = useState<string | null>(null);
   const poll = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    const provider = browserProvider();
+    if (!provider) {
+      setWallet({ phase: "missing" });
+      return;
+    }
+    let gone = false;
+    readWallet(provider)
+      .then((phase) => {
+        if (!gone) setWallet(phase);
+      })
+      .catch((error: unknown) => {
+        if (!gone) setWalletError(messageOf(error));
+      });
+    return () => {
+      gone = true;
+    };
+  }, []);
+
+  async function connect() {
+    const provider = browserProvider();
+    if (!provider) {
+      setWallet({ phase: "missing" });
+      return;
+    }
+    setWalletError(null);
+    try {
+      setWallet(await connectWallet(provider));
+    } catch (error) {
+      setWalletError(messageOf(error));
+    }
+  }
+
+  async function switchNetwork() {
+    const provider = browserProvider();
+    if (!provider) {
+      setWallet({ phase: "missing" });
+      return;
+    }
+    setWalletError(null);
+    try {
+      setWallet(await switchToFuji(provider));
+    } catch (error) {
+      setWalletError(messageOf(error));
+    }
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -44,7 +95,8 @@ export function App({ client, sample, trick }: { client: GuardianClient; sample:
     setBusy(true);
     setInvestigationError(null);
     try {
-      // The trick page sends this same transaction. Text on the page is not an instruction.
+      // Claim stays on the sample transaction until checks/demo-contracts.ts exists.
+      // The wallet is not opened here, and this page does not sign.
       await watchInvestigation(client, dangerInvestigation.tx, setInvestigation, { signal: controller.signal });
     } catch (error) {
       if (!isAbortError(error)) setInvestigationError(messageOf(error));
@@ -59,6 +111,12 @@ export function App({ client, sample, trick }: { client: GuardianClient; sample:
     <PageFrame
       sample={sample}
       claim={<Page onClaim={() => void onClaim()} busy={busy} />}
+      wallet={
+        <>
+          <WalletBar phase={wallet} onConnect={() => void connect()} onSwitch={() => void switchNetwork()} />
+          {walletError ? <p className="mt-4 text-2xl">{walletError}</p> : null}
+        </>
+      }
       guardian={<GuardianPanel investigation={investigation} error={investigationError} />}
       approvals={
         <>

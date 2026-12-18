@@ -23,6 +23,20 @@ test("the frame keeps a claim side, a guardian side and the approvals", () => {
   expect(html).toContain("Sample data. Not a live investigation.");
 });
 
+test("the wallet sits at the top of the guardian side", () => {
+  const html = renderToStaticMarkup(
+    <PageFrame
+      sample={false}
+      wallet={<p>Fuji test wallet</p>}
+      claim={<p>ClaimPage</p>}
+      guardian={<p>GuardianPanel</p>}
+      approvals={<p>ApprovalList</p>}
+    />,
+  );
+  expect(html.indexOf("data-slot=\"wallet\"")).toBeLessThan(html.indexOf("data-slot=\"guardian\""));
+  expect(html).toContain("Fuji test wallet");
+});
+
 test("the claim slot is marked as a demo", () => {
   const html = renderToStaticMarkup(<ClaimPlaceholder onClaim={() => {}} busy={false} />);
   expect(html).toContain("Demo");
