@@ -1,5 +1,4 @@
 import type { CheckId, CheckResult, ListApprovals, RunCheck } from "../shared/types.ts";
-import { readApprovals, rowsOf } from "./approvals.ts";
 import { contractAge, contractVerified } from "./contract-facts.ts";
 import { decodeTx } from "./decode-tx.ts";
 import { liveNet, type Net } from "./http.ts";
@@ -42,8 +41,5 @@ export function createRunCheck(net: Net, nowSeconds = Date.now() / 1000): RunChe
 
 export const runCheck: RunCheck = (id, tx) => createRunCheck(liveNet())(id, tx);
 
-export function createListApprovals(net: Net): ListApprovals {
-  return async (chainId, owner) => rowsOf(chainId, await readApprovals(chainId, owner, net));
-}
-
-export const listApprovals: ListApprovals = (chainId, owner) => createListApprovals(liveNet())(chainId, owner);
+/** Not built yet. An empty list is not a finished scan of the wallet. */
+export const listApprovals: ListApprovals = async () => [];

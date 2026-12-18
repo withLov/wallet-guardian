@@ -2,7 +2,7 @@ import { encodeFunctionData, maxUint256, type Hex } from "viem";
 import { expect, test } from "vitest";
 import type { Address, CheckId, TxRequest } from "../shared/types.ts";
 import { callAbi } from "./decode-tx.ts";
-import { runCheck } from "./index.ts";
+import { listApprovals, runCheck } from "./index.ts";
 
 const user = "0x1111111111111111111111111111111111111111" satisfies Address;
 const token = "0x2222222222222222222222222222222222222222" satisfies Address;
@@ -116,3 +116,6 @@ test("checks that are not built yet stay unknown", async () => {
   }
 });
 
+test("listApprovals is not a scan yet", async () => {
+  await expect(listApprovals(43113, user)).resolves.toEqual([]);
+});
