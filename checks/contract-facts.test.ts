@@ -97,7 +97,7 @@ test("an unreadable call is unknown and makes no request", async () => {
   expect(code).toMatchObject({ level: "unknown", redFlag: false });
 });
 
-test("a plain transfer is checked at tx.to", async () => {
+test("a plain transfer is checked at the recipient", async () => {
   const data = encodeFunctionData({ abi: callAbi, functionName: "transfer", args: [spender, 1n] });
   const urls: string[] = [];
   const get: HttpGet = async (url) => {
@@ -105,8 +105,63 @@ test("a plain transfer is checked at tx.to", async () => {
     return scripted(creation(30 * day))(url, AbortSignal.timeout(1000));
   };
   await contractAge(tx(data), { get }, now);
+  await contractVerified(tx(data), { get });
+  expect(urls.some((url) => url.includes(spender.slice(2)))).toBe(true);
+  expect(urls.some((url) => url.includes(token.slice(2)))).toBe(false);
+});
+
+test("transferFrom is checked at to, not at from or the token", async () => {
+  const sink = "0x5555555555555555555555555555555555555555" satisfies Address;
+  const data = encodeFunctionData({ abi: callAbi, functionName: "transferFrom", args: [user, sink, 1n] });
+  const urls: string[] = [];
+  const get: HttpGet = async (url) => {
+    urls.push(url);
+    return scripted(creation(30 * day))(url, AbortSignal.timeout(1000));
+  };
+  await contractAge(tx(data), { get }, now);
+  expect(urls.some((url) => url.includes(sink.slice(2)))).toBe(true);
+  expect(urls.some((url) => url.includes(user.slice(2)))).toBe(false);
+  expect(urls.some((url) => url.includes(token.slice(2)))).toBe(false);
+
+  const codeUrls: string[] = [];
+  const code: HttpGet = async (url) => {
+    codeUrls.push(url);
+    return jsonResponse({ status: "0", message: "NOTOK", result: "Contract source code not verified" });
+  };
+  await contractVerified(tx(data), { get: code });
+  expect(codeUrls.some((url) => url.includes(sink.slice(2)))).toBe(true);
+  expect(codeUrls.some((url) => url.includes(user.slice(2)))).toBe(false);
+  expect(codeUrls.some((url) => url.includes(token.slice(2)))).toBe(false);
+});
+
+test("a native coin send is checked at tx.to, and a zero value is not", async () => {
+  const urls: string[] = [];
+  const get: HttpGet = async (url) => {
+    urls.push(url);
+    return scripted(creation(30 * day))(url, AbortSignal.timeout(1000));
+  };
+  const coin = { ...tx("0x"), value: "1" };
+  await contractAge(coin, { get }, now);
   expect(urls.some((url) => url.includes(token.slice(2)))).toBe(true);
-  expect(urls.some((url) => url.includes(`contractaddresses=${spender}`))).toBe(false);
+
+  const codeUrls: string[] = [];
+  const codeGet: HttpGet = async (url) => {
+    codeUrls.push(url);
+    return jsonResponse({ status: "0", message: "NOTOK", result: "Contract source code not verified" });
+  };
+  await contractVerified(coin, { get: codeGet });
+  expect(codeUrls.some((url) => url.includes(token.slice(2)))).toBe(true);
+
+  let called = false;
+  const silent: HttpGet = async () => {
+    called = true;
+    return jsonResponse({});
+  };
+  const age = await contractAge({ ...tx("0x"), value: "0" }, { get: silent }, now);
+  const code = await contractVerified({ ...tx("0x0"), value: "0" }, { get: silent });
+  expect(called).toBe(false);
+  expect(age).toMatchObject({ level: "unknown", redFlag: false });
+  expect(code).toMatchObject({ level: "unknown", redFlag: false });
 });
 
 test("a contract from today is less than a day old", async () => {
@@ -117,6 +172,16 @@ test("a contract from today is less than a day old", async () => {
 test("a broken Routescan body is unknown and not a red flag", async () => {
   const result = await contractAge(tx(approve()), { get: async () => jsonResponse({ status: "0", result: "NOTOK" }) }, now);
   expect(result).toMatchObject({ id: "contract_age", level: "unknown", redFlag: false, source: "Routescan" });
+});
+
+test("an HTTP error from Routescan is unknown", async () => {
+  const result = await contractAge(tx(approve()), { get: async () => jsonResponse({}, false, 500) }, now);
+  expect(result).toMatchObject({ level: "unknown", redFlag: false, source: "Routescan" });
+  expect(result.detail).toContain("Routescan");
+  expect(result.detail).toContain("says nothing about safety");
+  expect(result.detail).not.toMatch(/\bsafe\b/i);
+  expect(result.detail.toLowerCase()).not.toContain("no risk");
+  expect(result.detail).not.toContain("риска нет");
 });
 
 test("a silent Routescan is unknown", async () => {

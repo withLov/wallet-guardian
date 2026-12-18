@@ -103,6 +103,17 @@ test("a broken log is one unknown row, not an empty wallet", async () => {
   expect(rows[0]).toMatchObject({ level: "unknown", allowance: "unknown" });
 });
 
+test("an HTTP error is one unknown row and does not say the wallet is safe", async () => {
+  const net: Net = { get: async () => json({}, false, 500) };
+  const rows = await collectApprovals(43113, owner, net);
+  expect(rows).toHaveLength(1);
+  expect(rows[0]).toMatchObject({ level: "unknown", allowance: "unknown" });
+  expect(rows[0]?.reason).toContain("Routescan");
+  expect(rows[0]?.reason).toContain("says nothing about safety");
+  expect(rows[0]?.reason).not.toMatch(/\bsafe\b/i);
+  expect(rows[0]?.reason.toLowerCase()).not.toContain("no risk");
+});
+
 test("a silent log source is one unknown row, not an empty wallet", async () => {
   const net: Net = {
     get: async () => {

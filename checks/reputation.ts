@@ -47,7 +47,7 @@ function scamFlags(record: Record<string, unknown>): string[] {
 export async function addressReputation(tx: TxRequest, net: Net): Promise<CheckResult> {
   const address = subjectAddress(tx);
   if (!address) {
-    return unknown("The call cannot be read, so this check says nothing about safety.");
+    return unknown("GoPlus cannot read this call, so this check says nothing about safety.");
   }
   if (tx.chainId === FUJI_CHAIN_ID) {
     return unknown("GoPlus does not cover Fuji, so this check says nothing about safety.");
