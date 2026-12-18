@@ -127,6 +127,31 @@ test("a transfer on a mainnet asks GoPlus about the recipient", async () => {
   expect(result).toMatchObject({ level: "safe", redFlag: false });
 });
 
+function saysNothing(detail: string): void {
+  expect(detail).toContain("GoPlus");
+  expect(detail).toContain("says nothing about safety");
+  expect(detail).not.toMatch(/\bsafe\b/i);
+  expect(detail.toLowerCase()).not.toContain("no risk");
+  expect(detail).not.toContain("риска нет");
+}
+
+test("an HTTP error and an unreadable call stay unknown", async () => {
+  const http = await addressReputation(tx(approve()), { get: async () => json({}, false) });
+  expect(http).toMatchObject({ level: "unknown", redFlag: false });
+  saysNothing(http.detail);
+
+  let called = false;
+  const unread = await addressReputation(tx("0xdeadbeef"), {
+    get: async () => {
+      called = true;
+      return json({});
+    },
+  });
+  expect(called).toBe(false);
+  expect(unread).toMatchObject({ level: "unknown", redFlag: false });
+  saysNothing(unread.detail);
+});
+
 test("runCheck uses the canned GoPlus answer", async () => {
   const run = createRunCheck({ get: async () => json(goPlus({ phishing_activities: "1" })) });
   const result = await run("address_reputation", tx(approve()));

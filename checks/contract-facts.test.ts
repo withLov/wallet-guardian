@@ -174,6 +174,16 @@ test("a broken Routescan body is unknown and not a red flag", async () => {
   expect(result).toMatchObject({ id: "contract_age", level: "unknown", redFlag: false, source: "Routescan" });
 });
 
+test("an HTTP error from Routescan is unknown", async () => {
+  const result = await contractAge(tx(approve()), { get: async () => jsonResponse({}, false, 500) }, now);
+  expect(result).toMatchObject({ level: "unknown", redFlag: false, source: "Routescan" });
+  expect(result.detail).toContain("Routescan");
+  expect(result.detail).toContain("says nothing about safety");
+  expect(result.detail).not.toMatch(/\bsafe\b/i);
+  expect(result.detail.toLowerCase()).not.toContain("no risk");
+  expect(result.detail).not.toContain("риска нет");
+});
+
 test("a silent Routescan is unknown", async () => {
   const get: HttpGet = async () => {
     throw new Error("timeout");

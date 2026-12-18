@@ -99,7 +99,7 @@ function ageOf(createdAt: number, nowSeconds: number): CheckResult | null {
 
 export async function contractAge(tx: TxRequest, net: Net, nowSeconds: number): Promise<CheckResult> {
   const address = subjectAddress(tx);
-  if (!address) return unknown("contract_age", "The transaction has no contract address, so this check says nothing about safety.");
+  if (!address) return unknown("contract_age", "Routescan has no contract address to read, so this check says nothing about safety.");
   const creationUrl = routescanUrl(tx.chainId, {
     module: "contract",
     action: "getcontractcreation",
@@ -133,7 +133,7 @@ export async function contractAge(tx: TxRequest, net: Net, nowSeconds: number): 
 
 export async function contractVerified(tx: TxRequest, net: Net): Promise<CheckResult> {
   const address = subjectAddress(tx);
-  if (!address) return unknown("contract_verified", "The transaction has no contract address, so this check says nothing about safety.");
+  if (!address) return unknown("contract_verified", "Routescan has no contract address to read, so this check says nothing about safety.");
   const url = routescanUrl(tx.chainId, { module: "contract", action: "getabi", address });
   if (!url) return unknown("contract_verified", "Routescan does not cover this chain, so this check says nothing about safety.");
 

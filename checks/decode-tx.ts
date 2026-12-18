@@ -154,7 +154,7 @@ export function decodeTx(tx: TxRequest): CheckResult {
         false,
       );
     }
-    return unreadable("The transaction has no call data, so this check says nothing about safety.");
+    return unreadable("Transaction data is empty, so this check says nothing about safety.");
   }
 
   try {
@@ -175,9 +175,9 @@ export function decodeTx(tx: TxRequest): CheckResult {
           false,
         );
       default:
-        return unreadable("The call is not a known approval or transfer, so this check says nothing about safety.");
+        return unreadable("Transaction data does not recognise this call, so this check says nothing about safety.");
     }
   } catch {
-    return unreadable("The call is not a known approval or transfer, so this check says nothing about safety.");
+    return unreadable("Transaction data does not recognise this call, so this check says nothing about safety.");
   }
 }
