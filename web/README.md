@@ -32,6 +32,8 @@ The airdrop page is a demo prop. Label it "Demo" in a corner, keep it on localho
 
 The person in `checks` deploys them and puts the addresses in `checks/demo-contracts.ts`. Import them from there.
 
+Rehearsal, from the repo root: `npm run dev`. Open `http://localhost:5173/?page=trick`. Restart Vite after `checks/demo-contracts.ts` appears. Until that file exists, Claim stays on the sample and does not open the wallet.
+
 ## Done when
 
 - The flow works in Chrome with MetaMask on Fuji, from Claim to Reject to Revoke
