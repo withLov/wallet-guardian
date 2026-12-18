@@ -16,7 +16,7 @@ const MAX_OPTIONAL_CHECKS = 2;
 
 /** A model must answer inside this budget so the page still gets a verdict within 15 seconds. */
 const VERDICT_DEADLINE_MS = 12_000;
-const SAMPLE_PAUSE_MS = 300;
+const SAMPLE_PAUSE_MS = 1_000;
 const MODEL_REQUEST_MS = 4_000;
 
 const systemPrompt = [
