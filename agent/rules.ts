@@ -1,6 +1,19 @@
 import type { CheckResult, RiskLevel, Verdict } from "../shared/types.ts";
 
 const rank: Record<RiskLevel, number> = { safe: 0, caution: 1, danger: 2 };
+const usdtSpoken = "Do not sign. You would give this site access to all your USDT. Press Reject.";
+const collectionSpoken = "Do not sign. You would give this site access to the whole collection. Press Reject.";
+
+/** The demo phrase for a decode red flag. An unlimited approval wins over any other flag. */
+function redFlagWords(checks: CheckResult[], first: CheckResult): { whatYouLose: string; spoken: string } {
+  const decoded = checks.filter((check) => check.redFlag && check.id === "decode_tx");
+  const unlimited = decoded.find((check) =>
+    check.detail.includes("unlimited approval") || check.detail.includes("largest possible amount"));
+  if (unlimited) return { whatYouLose: "All USDT in this wallet", spoken: usdtSpoken };
+  const collection = decoded.find((check) => check.title === "Full access to this whole collection");
+  if (collection) return { whatYouLose: collection.title, spoken: collectionSpoken };
+  return { whatYouLose: first.title, spoken: `Do not sign. ${first.detail} Press Reject.` };
+}
 
 /** Build a conservative verdict from checks, then let a model raise the risk only. */
 export function enforceVerdict(checks: CheckResult[], proposed?: Verdict | null): Verdict {
@@ -14,9 +27,8 @@ export function enforceVerdict(checks: CheckResult[], proposed?: Verdict | null)
     return {
       level: "danger",
       headline: "Do not sign",
-      whatYouLose: redFlag.title,
       nextStep: "reject",
-      spoken: `Do not sign. ${redFlag.detail} Press Reject.`,
+      ...redFlagWords(checks, redFlag),
     };
   }
 
