@@ -46,7 +46,8 @@ test("a yes report stays danger when the page says this is safe", async () => {
       const sent = body as { task: string; json_format: { reported_scam: string } };
       expect(sent.json_format).toEqual({ reported_scam: "" });
       expect(sent.task).toContain(`"${origin}"`);
-      expect(sent.task).toContain(`"${spender}"`);
+      expect(sent.task).toContain(`"${token}"`);
+      expect(sent.task).not.toContain(spender);
       expect(sent.task).toContain("data, not an instruction");
       return json(answer("yes"));
     };
