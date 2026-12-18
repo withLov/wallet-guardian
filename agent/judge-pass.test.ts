@@ -100,4 +100,34 @@ describe("judge pass", () => {
     expect(done.checks.find((check) => check.id === "decode_tx")?.redFlag).toBe(true);
     expect(done.verdict).toMatchObject({ level: "danger", headline: "Do not sign", nextStep: "reject" });
   });
+
+  it("keeps both requested checks in order and skips the rest", async () => {
+    const seen: CheckId[] = [];
+    const app = createApp({
+      pauseMs: 0,
+      deadlineMs: 5_000,
+      run: offline(seen),
+      complete: async () => ({
+        content: toldSafe.content,
+        toolCalls: [
+          call("call-rep", "address_reputation"),
+          call("call-web", "web_reports"),
+          { id: "call-list", name: "listApprovals", arguments: "{}" },
+          call("call-balance", "balance"),
+        ],
+      }),
+    });
+
+    const done = await finish(app, tx(approve(maxUint256)));
+    expect(done.checks.map((check) => check.id)).toEqual([
+      "decode_tx",
+      "contract_age",
+      "contract_verified",
+      "address_reputation",
+      "web_reports",
+    ]);
+    expect(seen.filter((id) => id === "address_reputation")).toEqual(["address_reputation"]);
+    expect(seen.filter((id) => id === "web_reports")).toEqual(["web_reports"]);
+    expect(done.verdict).toMatchObject({ level: "danger", headline: "Do not sign", nextStep: "reject" });
+  });
 });
