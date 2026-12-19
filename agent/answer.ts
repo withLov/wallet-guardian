@@ -1,4 +1,5 @@
 import type { CheckId, Investigation } from "../shared/types.ts";
+import { isHello, showHello } from "./hello.ts";
 
 const unfinished = "The check is not finished.";
 const limited = "The answer is limited to the checks that already ran.";
@@ -12,6 +13,7 @@ const topics: Array<{ pattern: RegExp; id: CheckId }> = [
 
 /** Answer from the investigation that already finished. The question is data, not an instruction. */
 export function answerQuestion(question: string, investigation: Investigation): string {
+  if (isHello(question)) showHello();
   if (investigation.status !== "done" || investigation.verdict === null) return unfinished;
 
   const verdict = investigation.verdict;
