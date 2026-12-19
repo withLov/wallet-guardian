@@ -99,10 +99,11 @@ describe("judge pass", () => {
       "decode_tx",
       "contract_age",
       "contract_verified",
+      "address_reputation",
       "web_reports",
     ]);
     expect(seen.filter((id) => id === "web_reports")).toEqual(["web_reports"]);
-    expect(seen.includes("address_reputation")).toBe(false);
+    expect(seen.filter((id) => id === "address_reputation")).toEqual(["address_reputation"]);
     expect(done.checks.find((check) => check.id === "decode_tx")?.redFlag).toBe(true);
     expect(done.verdict).toMatchObject({ level: "danger", headline: "Do not sign", nextStep: "reject" });
   });

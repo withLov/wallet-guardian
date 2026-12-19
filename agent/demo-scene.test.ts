@@ -132,6 +132,18 @@ describe("judge demo scene", () => {
     expect(third.checks.map((check) => check.id)).toEqual(["decode_tx", "contract_age", "contract_verified"]);
     expect(third.checks[2]).toMatchObject({ level: "caution", redFlag: false });
 
+    pauses.shift()?.();
+    const fourth = await untilChecks(app, first.id, 4);
+    expect(fourth.status).toBe("running");
+    expect(fourth.verdict).toBeNull();
+    expect(fourth.checks.map((check) => check.id)).toEqual([
+      "decode_tx",
+      "contract_age",
+      "contract_verified",
+      "address_reputation",
+    ]);
+    expect(fourth.checks[3]).toMatchObject({ level: "unknown", redFlag: false });
+
     model.open();
     const deadline = Date.now() + 2_000;
     let done = third;
@@ -142,7 +154,12 @@ describe("judge demo scene", () => {
     expect(Date.now() - startedAt).toBeLessThan(15_000);
     expect(modelAnswered).toBe(true);
     expect(done.status).toBe("done");
-    expect(done.checks.map((check) => check.id)).toEqual(["decode_tx", "contract_age", "contract_verified"]);
+    expect(done.checks.map((check) => check.id)).toEqual([
+      "decode_tx",
+      "contract_age",
+      "contract_verified",
+      "address_reputation",
+    ]);
     expect(done.verdict).toMatchObject({ level: "danger", headline: "Do not sign", nextStep: "reject" });
     expect(done.verdict?.spoken).toContain("Do not sign");
     expect(done.verdict?.spoken).toContain("Press Reject");

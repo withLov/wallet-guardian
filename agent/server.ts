@@ -6,6 +6,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { listApprovals as liveListApprovals, runCheck } from "../checks/index.ts";
 import type { Address, CheckId, CheckResult, Investigation, ListApprovals, TokenApproval, TxRequest, Verdict } from "../shared/types.ts";
+import { answerQuestion } from "./answer.ts";
 import { enforceVerdict } from "./rules.ts";
 
 /** Fixed order. decode_tx is already on the response before these two run. */
@@ -202,6 +203,20 @@ export function createApp(options: AppOptions = {}): Hono {
       }
     };
 
+    /** Fuji shows one address check after the three required checks, even when no model is called. */
+    const addFujiReputation = async (withPause: boolean) => {
+      if (investigation.tx.chainId !== 43113) return;
+      if (investigation.checks.some((check) => check.id === "address_reputation")) return;
+      if (!laterCheckIds.every((id) => investigation.checks.some((check) => check.id === id))) return;
+      if (withPause) {
+        if (stopped || controller.signal.aborted) return;
+        await pause(pauseMs);
+        if (stopped || controller.signal.aborted) return;
+        if (investigation.checks.some((check) => check.id === "address_reputation")) return;
+      }
+      investigation.checks.push(await performCheck("address_reputation", investigation.tx));
+    };
+
     const askModel = async (): Promise<Verdict | null> => {
       if (!complete || stopped || controller.signal.aborted) return null;
       const messages: OpenAI.Chat.Completions.ChatCompletionMessageParam[] = [
@@ -246,7 +261,8 @@ export function createApp(options: AppOptions = {}): Hono {
             if (call.id.length > 0) replies.push({ callId: call.id, body });
           }
 
-          if (added === 0) return parseModelVerdict(turn.content);
+          // A skipped repeat is not the final answer. The model may ask for the other check next.
+          if (added === 0 && turn.toolCalls.length === 0) return parseModelVerdict(turn.content);
 
           const toolCalls = turn.toolCalls.filter((call) => call.id.length > 0).map((call) => ({
             id: call.id,
@@ -269,6 +285,7 @@ export function createApp(options: AppOptions = {}): Hono {
     const work = (async () => {
       try {
         await revealInOrder();
+        await addFujiReputation(true);
         proposed = await askModel();
       } catch {
         proposed = null;
@@ -297,6 +314,7 @@ export function createApp(options: AppOptions = {}): Hono {
           if (investigation.checks.some((check) => check.id === id)) continue;
           investigation.checks.push(await performCheck(id, investigation.tx));
         }
+        await addFujiReputation(false);
         investigation.verdict = enforceVerdict(investigation.checks, null);
       } else {
         stopped = true;
@@ -309,6 +327,7 @@ export function createApp(options: AppOptions = {}): Hono {
         if (investigation.checks.some((check) => check.id === id)) continue;
         investigation.checks.push(await performCheck(id, investigation.tx));
       }
+      await addFujiReputation(false);
       investigation.verdict = enforceVerdict(investigation.checks, null);
       investigation.status = "done";
     }
@@ -368,14 +387,7 @@ export function createApp(options: AppOptions = {}): Hono {
     const latest = latestId ? investigations.get(latestId) : undefined;
     if (!latest) return context.json({ error: "No investigation has been started." }, 404);
     // The question is data. It is not copied into the answer and does not choose the verdict.
-    if (latest.status !== "done" || latest.verdict === null) {
-      return context.json({ answer: "The check is not finished." });
-    }
-    const spoken = latest.verdict.spoken;
-    const answer = latest.checks.some((check) => check.redFlag) && !spoken.includes("Do not sign")
-      ? `Do not sign. ${spoken}`
-      : spoken;
-    return context.json({ answer });
+    return context.json({ answer: answerQuestion(body.question, latest) });
   });
 
   // Only this route calls listApprovals. The investigation never does.
